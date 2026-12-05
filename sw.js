@@ -1,6 +1,6 @@
 /* Лаборатория здоровья — сервис-воркер: работа без интернета */
-var CACHE = "lz-game-v30";
-var V = "?v=30";
+var CACHE = "lz-game-v31";
+var V = "?v=31";
 var ASSETS = [
   "./",
   "./index.html",
@@ -12,8 +12,17 @@ var ASSETS = [
   "./css/yard.css" + V,
   "./css/brain.css" + V,
   "./css/logic.css" + V,
+  "./assets/logic/house1.webp",
+  "./assets/logic/house2.webp",
+  "./assets/logic/house3.webp",
+  "./assets/logic/house4.webp",
+  "./assets/logic/house5.webp",
+  "./assets/logic/street_bg.webp",
+  "./assets/logic/desk_bg.webp",
+  "./assets/logic/wood.webp",
   "./icons/icon.svg",
   "./icons/icon-maskable.svg",
+  "./js/nav-stack.js" + V,
   "./js/app.js" + V,
   "./js/splash.js" + V,
   "./js/brain.js" + V,
@@ -22,6 +31,7 @@ var ASSETS = [
   "./js/wordgame.js" + V,
   "./js/mahjong.js" + V,
   "./js/logic-data.js" + V,
+  "./js/logic-phrases.js" + V,
   "./js/logic.js" + V,
   "./js/data.js" + V,
   "./js/farm-data.js" + V,
