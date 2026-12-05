@@ -25,10 +25,10 @@
       title: "Судоку",
       points: [
         "В каждой строке, каждом столбце и каждом блоке цифры не повторяются.",
-        "Поле 6×6: цифры от 1 до 6, блок из 2 строк и 3 столбцов. Поле 9×9: цифры от 1 до 9, блок 3×3.",
-        "Серые цифры уже стоят на своих местах. Свою цифру ставите в пустую клетку.",
-        "«Карандаш» оставляет в клетке мелкие пометки. Это не ответ, их можно стереть.",
-        "«Ошибки» подсвечивает повтор в строке, столбце или блоке и не показывает верную цифру."
+        "В поле 6×6 блок — 2 строки на 3 столбца, выделен толстой линией. Цифры от 1 до 6. Это не квадрат 3×3.",
+        "В поле 9×9 блок — квадрат 3×3, тоже между толстыми линиями. Цифры от 1 до 9.",
+        "Серые цифры уже стоят. Свою ставите в пустую клетку. Одинаковые цифры подсвечиваются.",
+        "Повтор в строке, столбце или блоке отмечается мягким красным. «Карандаш» пишет пометки, не ответ."
       ],
       example: "sudoku"
     },
@@ -82,7 +82,7 @@
     raw.best = raw.best || {};
     raw.showTime = !!raw.showTime;
     raw.sound = raw.sound !== false;
-    raw.errors = !!raw.errors;
+    if (typeof raw.errors !== "boolean") raw.errors = true;
     ["logic", "sudoku", "kakuro", "pattern"].forEach(function (id) {
       if (!Array.isArray(raw.done[id])) raw.done[id] = [];
     });
@@ -188,7 +188,7 @@
       '<button class="btn' + (state.showTime ? " on" : "") + '" type="button" data-act="time">Время</button>' +
       '<button class="btn' + (state.sound ? " on" : "") + '" type="button" data-act="sound">Звук</button>' +
       '<button class="btn" type="button" data-act="hint">Подсказка ' + (view.hintsLeft == null ? "" : view.hintsLeft) + "</button>" +
-      (view.undo ? '<button class="btn" type="button" data-act="undo">Отменить</button>' : "") +
+      (view.undo && view.undo.length ? '<button class="btn" type="button" data-act="undo">Отменить</button>' : "") +
       (view.id === "sudoku" ? '<button class="btn' + (state.errors ? " on" : "") + '" type="button" data-act="errors">Ошибки</button><button class="btn' + (view.notes ? " on" : "") + '" type="button" data-act="notes">Карандаш</button>' : "") +
       "</div>";
   }
@@ -232,22 +232,41 @@
       card("pattern", "Ряды, аналогии и фигуры. Правила не с первого взгляда.") + "</div>"
     );
   }
+  function typeIcon(id) {
+    var common = 'viewBox="0 0 48 48" aria-hidden="true"';
+    if (id === "sudoku") return '<svg ' + common + '><rect x="6" y="6" width="36" height="36" rx="4" fill="#fffdf8" stroke="#1f3d20" stroke-width="2.5"/><path d="M18 6v36M30 6v36M6 18h36M6 30h36" stroke="#c49a3c" stroke-width="1.4"/><path d="M6 22h36M22 6v36" stroke="#1f3d20" stroke-width="2.4"/></svg>';
+    if (id === "kakuro") return '<svg ' + common + '><rect x="8" y="8" width="14" height="14" rx="3" fill="#1f3d20"/><rect x="26" y="8" width="14" height="14" rx="3" fill="#fffdf8" stroke="#c49a3c" stroke-width="2"/><rect x="8" y="26" width="14" height="14" rx="3" fill="#fffdf8" stroke="#c49a3c" stroke-width="2"/><rect x="26" y="26" width="14" height="14" rx="3" fill="#e7f0dc" stroke="#2e5b2b" stroke-width="2"/><text x="33" y="19" text-anchor="middle" font-size="10" font-family="Lora,Georgia,serif" fill="#1f3d20">9</text></svg>';
+    if (id === "pattern") return '<svg ' + common + '><circle cx="14" cy="24" r="6" fill="#2e5b2b"/><rect x="24" y="18" width="12" height="12" rx="2" fill="#c49a3c"/><circle cx="40" cy="16" r="3" fill="#1f3d20"/><circle cx="40" cy="24" r="3" fill="#1f3d20"/><circle cx="40" cy="32" r="3" fill="#1f3d20"/></svg>';
+    return '<svg ' + common + '><rect x="6" y="10" width="36" height="28" rx="4" fill="#fffdf8" stroke="#1f3d20" stroke-width="2.2"/><path d="M6 19h36M18 10v28" stroke="#c49a3c" stroke-width="1.6"/><circle cx="12" cy="14.5" r="2" fill="#2e5b2b"/></svg>';
+  }
   function card(id, text) {
     var n = state.done[id].filter(Boolean).length;
-    return '<div class="game"><button class="game-open" type="button" data-act="open" data-id="' + id + '"><b>' + NAMES[id] + "</b><span>" + text +
-      '</span><br><em>Пройдено ' + n + " из 15</em></button>" + helpBtn(id) + "</div>";
+    var pct = Math.round(n / 15 * 100);
+    return '<article class="game"><div class="game-top"><span class="game-ic">' + typeIcon(id) + '</span><div><b>' + NAMES[id] + "</b><span>" + text +
+      '</span></div></div><div class="meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div><em>Пройдено ' + n + " из 15</em>" +
+      '<button class="btn play" type="button" data-act="open" data-id="' + id + '">Играть</button>' + helpBtn(id) + "</article>";
   }
   function helpBtn(id) {
-    return '<button class="btn help-wide" type="button" data-act="help" data-id="' + id + '">Как играть</button>';
+    return '<button class="help-link" type="button" data-act="help" data-id="' + id + '"><span class="q" aria-hidden="true">?</span> Как играть</button>';
   }
   function renderLevels() {
     var buttons = "";
+    var next = 0;
+    var done = 0;
+    var found = false;
     for (var i = 0; i < 15; i++) {
       var best = state.best[view.id + ":" + i];
-      buttons += '<button class="lv' + (state.done[view.id][i] ? " done" : "") + '" type="button" data-act="level" data-n="' + i + '">' +
+      var solved = !!state.done[view.id][i];
+      if (solved) done++;
+      else if (!found) { next = i; found = true; }
+      buttons += '<button class="lv' + (solved ? " done" : "") + '" type="button" data-act="level" data-n="' + i + '">' +
+        (solved ? '<span class="star" aria-hidden="true">★</span>' : "") +
         (i + 1) + (best ? "<small>" + fmt(best) + "</small>" : "") + "</button>";
     }
-    html(head(NAMES[view.id]) + helpBtn(view.id) + '<p class="note">От лёгких к трудным. Время можно скрыть — лучшее всё равно запомнится.</p><div class="levels">' + buttons + "</div>");
+    html(head(NAMES[view.id]) +
+      '<div class="play-row"><button class="btn play" type="button" data-act="level" data-n="' + next + '">Играть</button>' + helpBtn(view.id) + "</div>" +
+      '<div class="meter" aria-hidden="true"><i style="width:' + Math.round(done / 15 * 100) + '%"></i></div>' +
+      '<p class="note">Ступень ' + (next + 1) + " из 15. Время можно скрыть — лучшее всё равно запомнится.</p><div class=\"levels\">" + buttons + "</div>");
   }
 
   function start(id, level) {
@@ -308,18 +327,29 @@
   function renderSudoku() {
     var p = DATA.sudoku[view.level];
     var n = p.size;
+    var sr = (view.sel / n) | 0, sc = view.sel % n;
+    var selVal = view.grid[view.sel];
     var cells = view.grid.map(function (v, i) {
+      var r = (i / n) | 0, c = i % n;
       var cls = "cell" + (view.given[i] ? " given" : "") + (view.sel === i ? " on" : "");
-      if (state.errors && !view.given[i] && v && conflict(i, v, n, p.br, p.bc)) cls += " bad";
+      if (c % p.bc === p.bc - 1 && c !== n - 1) cls += " block-r";
+      if (r % p.br === p.br - 1 && r !== n - 1) cls += " block-b";
+      var sameBlock = ((r / p.br) | 0) === ((sr / p.br) | 0) && ((c / p.bc) | 0) === ((sc / p.bc) | 0);
+      if (i !== view.sel && (r === sr || c === sc || sameBlock)) cls += " peer";
+      if (selVal && v === selVal) cls += " same";
+      if (state.errors !== false && v && conflict(i, v, n, p.br, p.bc)) cls += " bad";
+      if (view.flash === i) cls += " pop";
       var inner = v ? String(v) : noteText(view.pencil[i]);
       return '<button class="' + cls + '" type="button" data-act="cell" data-n="' + i + '"' + (view.given[i] ? " disabled" : "") + ">" + inner + "</button>";
     }).join("");
+    view.flash = null;
     var pad = "";
     for (var d = 1; d <= n; d++) pad += '<button type="button" data-act="digit" data-n="' + d + '">' + d + "</button>";
     pad += '<button type="button" data-act="digit" data-n="0">×</button>';
+    var blockNote = n === 6 ? "Блок — 2 строки на 3 столбца, между толстыми линиями." : "Блок — квадрат 3×3 между толстыми линиями.";
     html(head(n + "×" + n + " · " + (view.level + 1) + " / 15") + helpBtn("sudoku") + tools() +
-      '<p class="msg">' + esc(view.clue || (view.notes ? "Карандаш: пометки в клетке." : "Выберите клетку и цифру.")) + "</p>" +
-      '<div class="grid" style="grid-template-columns:repeat(' + n + ",1fr);width:" + (n === 9 ? "100%" : "min(100%,340px)") + '">' + cells + "</div>" +
+      '<p class="msg">' + esc(view.clue || blockNote) + "</p>" +
+      '<div class="sudo" style="grid-template-columns:repeat(' + n + ',1fr)">' + cells + "</div>" +
       '<div class="pad">' + pad + "</div>");
   }
   function noteText(map) {
@@ -387,9 +417,14 @@
     }).join("");
     html(head((view.level + 1) + " из 15") + helpBtn("pattern") + tools() + body + '<p class="msg">' + esc(view.clue || "") + "</p>" + choices);
   }
+  function leafs() {
+    var s = "";
+    for (var i = 0; i < 14; i++) s += "<i></i>";
+    return s;
+  }
   function renderWin() {
     var best = state.best[bestKey()];
-    html(head("Верно") + '<div class="card"><h2>' + NAMES[view.id] + ", ступень " + (view.level + 1) + "</h2>" +
+    html(head("Верно") + '<div class="burst" aria-hidden="true">' + leafs() + '</div><div class="card win"><h2>' + NAMES[view.id] + ", ступень " + (view.level + 1) + "</h2>" +
       '<p class="why">' + esc(view.why || "Решение сходится.") + "</p>" +
       "<p>Время: " + fmt(view.spent || 0) + (best ? ". Лучшее: " + fmt(best) : "") + ".</p>" +
       '<p id="lg-reward">' + esc(view.reward || "") + "</p>" +
@@ -480,7 +515,7 @@
     } else {
       view.grid[view.sel] = n;
       view.pencil[view.sel] = {};
-      if (n) moveSel();
+      if (n) { view.flash = view.sel; moveSel(); }
     }
     if (n && view.grid.every(function (v, i) { return view.given[i] || v; }) && view.grid.every(Boolean)) {
       var sol = DATA.sudoku[view.level].solution;
@@ -817,6 +852,7 @@
     if (name === "logic-intro") {
       if (view.name === "win" && view.id) view = { name: "levels", id: view.id };
       else if (view.name === "tutor" && !tutorSeen()) view = { name: "tutor-offer", pending: view.pending || { kind: "levels", id: "logic" } };
+      else if (view.name === "logic" || view.name === "sudoku" || view.name === "kakuro" || view.name === "pattern") view = { name: "levels", id: view.id || "logic" };
       else if (view.name !== "levels" && view.name !== "tutor-offer") view = { name: "hub" };
     }
     render();
