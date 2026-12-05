@@ -331,9 +331,10 @@
     var selVal = view.grid[view.sel];
     var cells = view.grid.map(function (v, i) {
       var r = (i / n) | 0, c = i % n;
-      var cls = "cell" + (view.given[i] ? " given" : "") + (view.sel === i ? " on" : "");
+      var cls = "cell" + (view.given[i] ? " given" : " typed") + (view.sel === i ? " on" : "");
       if (c % p.bc === p.bc - 1 && c !== n - 1) cls += " block-r";
       if (r % p.br === p.br - 1 && r !== n - 1) cls += " block-b";
+      if ((((r / p.br) | 0) + ((c / p.bc) | 0)) % 2) cls += " shade";
       var sameBlock = ((r / p.br) | 0) === ((sr / p.br) | 0) && ((c / p.bc) | 0) === ((sc / p.bc) | 0);
       if (i !== view.sel && (r === sr || c === sc || sameBlock)) cls += " peer";
       if (selVal && v === selVal) cls += " same";
@@ -349,7 +350,7 @@
     var blockNote = n === 6 ? "Блок — 2 строки на 3 столбца, между толстыми линиями." : "Блок — квадрат 3×3 между толстыми линиями.";
     html(head(n + "×" + n + " · " + (view.level + 1) + " / 15") + helpBtn("sudoku") + tools() +
       '<p class="msg">' + esc(view.clue || blockNote) + "</p>" +
-      '<div class="sudo" style="grid-template-columns:repeat(' + n + ',1fr)">' + cells + "</div>" +
+      '<div class="sudo s' + n + '" style="grid-template-columns:repeat(' + n + ',1fr)">' + cells + "</div>" +
       '<div class="pad">' + pad + "</div>");
   }
   function noteText(map) {

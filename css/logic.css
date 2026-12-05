@@ -145,22 +145,36 @@ body.lg-play .signature{display:none}
 .lg .lv .star {display:block; color:var(--gold-dark); font-size:12px; line-height:1}
 .lg .cell, .lg .kcell {background:linear-gradient(180deg,#fffefb,#f4ecda); box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 .lg .sudo {
-  display:grid; gap:0; width:min(100%,440px); margin:8px auto; padding:3px;
-  background:var(--green-dark); border-radius:14px; box-shadow:0 10px 24px rgba(31,61,32,.18)
+  display:grid; gap:0; width:min(100%,460px); margin:8px auto; padding:4px;
+  background:#1f3d20; border:4px solid #1f3d20; border-radius:14px;
+  box-shadow:0 10px 24px rgba(31,61,32,.2)
 }
 .lg .sudo .cell {
-  border-radius:2px; border:1px solid rgba(255,252,242,.55); min-height:0; aspect-ratio:1;
-  font-size:clamp(18px, 4.6vw, 26px); box-shadow:none; padding:0
+  border-radius:0; border:1px solid #efe4c8; min-height:0; aspect-ratio:1;
+  background:#fffdf6; color:#1f3d20; font-weight:800; line-height:1;
+  box-shadow:none; padding:0
 }
-.lg .sudo .cell.block-r {border-right-width:3px; border-right-color:#fbf6e9}
-.lg .sudo .cell.block-b {border-bottom-width:3px; border-bottom-color:#fbf6e9}
-.lg .sudo .cell.peer {background:#e5f0d8}
-.lg .sudo .cell.same {background:#f6e3b0}
-.lg .sudo .cell.on {background:#fff; box-shadow:inset 0 0 0 3px var(--gold); position:relative; z-index:1}
-.lg .sudo .cell.given {font-family:var(--head); color:var(--green-dark)}
+.lg .sudo.s6 .cell {font-size:28px}
+.lg .sudo.s9 .cell {font-size:22px}
+.lg .sudo .cell.shade {background:#e4f0d6}
+.lg .sudo .cell.block-r {border-right:4px solid #1f3d20}
+.lg .sudo .cell.block-b {border-bottom:4px solid #1f3d20}
+.lg .sudo .cell.peer {background:#d5e8c4}
+.lg .sudo .cell.same {background:#f3dd9a}
+.lg .sudo .cell.on {background:#fff; box-shadow:inset 0 0 0 3px #c49a3c; position:relative; z-index:1}
+.lg .sudo .cell.given {font-family:var(--head); font-weight:800; color:#142814}
+.lg .sudo .cell.typed {color:#8a4b12}
 .lg .sudo .cell.bad {background:#f6d2c4; color:#7a2e16}
 .lg .sudo .cell.pop {animation:lg-pop .22s ease}
-.lg .kgrid .cell {background:linear-gradient(180deg,#fff,#f7f1e2); box-shadow:0 4px 0 rgba(138,106,31,.18)}
+.lg .kgrid {background:#1f3d20; padding:4px; border-radius:16px; gap:6px}
+.lg .kgrid .cell {
+  min-height:72px; font-family:var(--head); font-size:32px; font-weight:800; color:#142814;
+  background:#fffdf6; border:2px solid #c49a3c; box-shadow:none
+}
+.lg .kgrid .kcell.block {background:#1f3d20; border:2px solid #1f3d20; box-shadow:none; min-height:72px}
+.lg .kgrid .cell.on {box-shadow:inset 0 0 0 3px #1f3d20; background:#fff}
+.lg .clues {max-height:36vh; font-size:18px}
+.lg .clues b {color:#1f3d20; font-size:20px}
 .lg .pad button {min-width:52px; min-height:56px; border-radius:14px; background:linear-gradient(180deg,#2e5b2b,#1f3d20); box-shadow:0 4px 0 #142814}
 .lg .card.win {position:relative; box-shadow:0 0 0 3px rgba(196,154,60,.45), 0 16px 36px rgba(60,50,20,.16)}
 .lg .burst {position:relative; height:0}
