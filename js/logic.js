@@ -199,7 +199,22 @@
     return '<div class="top"><button class="btn" type="button" data-act="back">← Назад</button><b>' + title + "</b></div>" + clock;
   }
 
+  function scene() {
+    var desk = view.name === "sudoku" || view.name === "kakuro" || (view.name === "win" && (view.id === "sudoku" || view.id === "kakuro"));
+    var street = !desk && (view.name === "hub" || view.name === "levels" || view.name === "tutor" || view.name === "tutor-offer" || view.name === "pattern" || view.name === "logic" || view.name === "win");
+    document.body.classList.toggle("lg-desk", !!desk);
+    document.body.classList.toggle("lg-street", !!street);
+  }
+  function ribbon(id) {
+    var bits = "";
+    for (var i = 0; i < 15; i++) {
+      var cls = (state.done[id] && state.done[id][i] ? " on" : "") + (view.id === id && view.level === i ? " here" : "");
+      bits += '<i class="' + cls + '"></i>';
+    }
+    return '<div class="ribbon" aria-label="Пройденные ступени">' + bits + "</div>";
+  }
   function render() {
+    scene();
     document.body.classList.toggle("lg-play", view.name === "logic" || view.name === "sudoku" || view.name === "kakuro" || view.name === "pattern" || view.name === "tutor" || view.name === "win");
     clearInterval(clockTimer);
     if (view.name === "hub") renderHub();
@@ -235,11 +250,9 @@
     );
   }
   function typeIcon(id) {
-    var common = 'viewBox="0 0 48 48" aria-hidden="true"';
-    if (id === "sudoku") return '<svg ' + common + '><rect x="6" y="6" width="36" height="36" rx="4" fill="#fffdf8" stroke="#1f3d20" stroke-width="2.5"/><path d="M18 6v36M30 6v36M6 18h36M6 30h36" stroke="#c49a3c" stroke-width="1.4"/><path d="M6 22h36M22 6v36" stroke="#1f3d20" stroke-width="2.4"/></svg>';
-    if (id === "kakuro") return '<svg ' + common + '><rect x="8" y="8" width="14" height="14" rx="3" fill="#1f3d20"/><rect x="26" y="8" width="14" height="14" rx="3" fill="#fffdf8" stroke="#c49a3c" stroke-width="2"/><rect x="8" y="26" width="14" height="14" rx="3" fill="#fffdf8" stroke="#c49a3c" stroke-width="2"/><rect x="26" y="26" width="14" height="14" rx="3" fill="#e7f0dc" stroke="#2e5b2b" stroke-width="2"/><text x="33" y="19" text-anchor="middle" font-size="10" font-family="Lora,Georgia,serif" fill="#1f3d20">9</text></svg>';
-    if (id === "pattern") return '<svg ' + common + '><circle cx="14" cy="24" r="6" fill="#2e5b2b"/><rect x="24" y="18" width="12" height="12" rx="2" fill="#c49a3c"/><circle cx="40" cy="16" r="3" fill="#1f3d20"/><circle cx="40" cy="24" r="3" fill="#1f3d20"/><circle cx="40" cy="32" r="3" fill="#1f3d20"/></svg>';
-    return '<svg ' + common + '><rect x="6" y="10" width="36" height="28" rx="4" fill="#fffdf8" stroke="#1f3d20" stroke-width="2.2"/><path d="M6 19h36M18 10v28" stroke="#c49a3c" stroke-width="1.6"/><circle cx="12" cy="14.5" r="2" fill="#2e5b2b"/></svg>';
+    if (id === "logic") return '<img src="assets/logic/house1.webp" alt="">';
+    if (id === "sudoku" || id === "kakuro") return '<img class="wood-thumb" src="assets/logic/wood.webp" alt="">';
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="24" r="6" fill="#2e5b2b"/><rect x="24" y="18" width="12" height="12" rx="2" fill="#c49a3c"/></svg>';
   }
   function card(id, text) {
     var n = state.done[id].filter(Boolean).length;
@@ -265,7 +278,7 @@
         (solved ? '<span class="star" aria-hidden="true">★</span>' : "") +
         (i + 1) + (best ? "<small>" + fmt(best) + "</small>" : "") + "</button>";
     }
-    html(head(NAMES[view.id]) +
+    html(head(NAMES[view.id]) + ribbon(view.id) +
       '<div class="play-row"><button class="btn play" type="button" data-act="level" data-n="' + next + '">Играть</button>' + helpBtn(view.id) + "</div>" +
       '<div class="meter" aria-hidden="true"><i style="width:' + Math.round(done / 15 * 100) + '%"></i></div>' +
       '<p class="note">Ступень ' + (next + 1) + " из 15. Время можно скрыть — лучшее всё равно запомнится.</p><div class=\"levels\">" + buttons + "</div>");
@@ -319,8 +332,8 @@
     if (id === "city") return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10" fill="#f4ecd6" stroke="#1f3d20" stroke-width="1.5"/><rect x="10" y="13" width="4" height="7" fill="#c49a3c"/></svg>';
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" fill="#fffdf6" stroke="#1f3d20" stroke-width="1.5"/><path d="M4 9.5h16" stroke="#c49a3c" stroke-width="2"/><path d="M8 3.5v4M16 3.5v4" stroke="#1f3d20" stroke-width="1.5"/></svg>';
   }
-  function houseSvg() {
-    return '<svg class="home" viewBox="0 0 72 54" aria-hidden="true"><path d="M4 26 L36 6 L68 26" fill="#1f3d20"/><rect x="14" y="24" width="44" height="26" rx="2" fill="#f7f1e2" stroke="#1f3d20" stroke-width="2"/><rect x="30" y="34" width="12" height="16" fill="#c49a3c"/><rect x="20" y="30" width="8" height="7" fill="#fff" stroke="#1f3d20" stroke-width="1.2"/><rect x="44" y="30" width="8" height="7" fill="#fff" stroke="#1f3d20" stroke-width="1.2"/></svg>';
+  function housePic(h) {
+    return '<img class="home-pic" src="assets/logic/house' + ((h % 5) + 1) + '.webp" alt="">';
   }
   function placeAt(ci, vi, h) {
     snapshot();
@@ -355,7 +368,7 @@
           (nos.length ? '<span class="nos">' + nos.map(esc).join(" ") + "</span>" : "") +
           "</button>";
       }).join("");
-      houses += '<div class="house">' + houseSvg() + '<b class="hn">' + (h + 1) + "</b>" + slots + "</div>";
+      houses += '<div class="house"><span class="medal">' + (h + 1) + "</span>" + housePic(h) + slots + "</div>";
     }
     return '<div class="street n' + puzzle.n + '">' + houses + "</div>";
   }
@@ -392,7 +405,7 @@
   function renderLogic() {
     if (view.book) return renderNotebook();
     var p = DATA.logic[view.level];
-    html(head((view.level + 1) + " из 15") + helpBtn("logic") + tools() +
+    html(head("Улица · " + (view.level + 1) + " из 15") + ribbon("logic") + helpBtn("logic") + tools() +
       '<p class="aim-line">' + esc(goalLine(p.cats)) + "</p>" +
       streetHtml(p, null) +
       clueCards(p, null) +
@@ -452,9 +465,9 @@
     for (var d = 1; d <= n; d++) pad += '<button type="button" data-act="digit" data-n="' + d + '">' + d + "</button>";
     pad += '<button type="button" data-act="digit" data-n="0">×</button>';
     var blockNote = n === 6 ? "Блок — 2 строки на 3 столбца, между толстыми линиями." : "Блок — квадрат 3×3 между толстыми линиями.";
-    html(head(n + "×" + n + " · " + (view.level + 1) + " / 15") + helpBtn("sudoku") + tools() +
+    html(head(n + "×" + n + " · " + (view.level + 1) + " / 15") + ribbon("sudoku") + helpBtn("sudoku") + tools() +
       '<p class="msg">' + esc(view.clue || blockNote) + "</p>" +
-      '<div class="sudo s' + n + '" style="grid-template-columns:repeat(' + n + ',1fr)">' + cells + "</div>" +
+      '<div class="wood"><div class="sudo s' + n + '" style="grid-template-columns:repeat(' + n + ',1fr)">' + cells + "</div></div>" +
       '<div class="pad">' + pad + "</div>");
   }
   function noteText(map) {
@@ -484,23 +497,38 @@
       return "<li>" + (across ? "Вправо" : "Вниз") + " от ряда " + (a[0] + 1) + ", столбца " + (a[1] + 1) +
         ": сумма <b>" + run.sum + "</b>, клеток " + run.idx.length + ".</li>";
     }).join("");
+    var H = p.h + 1, W = p.w + 1, grid = [], rr, cc;
+    for (rr = 0; rr < H; rr++) {
+      grid[rr] = [];
+      for (cc = 0; cc < W; cc++) grid[rr][cc] = { across: 0, down: 0, white: -1 };
+    }
+    for (var wi = 0; wi < p.whites.length; wi++) grid[p.whites[wi][0] + 1][p.whites[wi][1] + 1].white = wi;
+    p.runs.forEach(function (run) {
+      var a = run.cells[0], b = run.cells[1];
+      if (a[0] === b[0]) grid[a[0] + 1][a[1]].across = run.sum;
+      else grid[a[0]][a[1] + 1].down = run.sum;
+    });
     var cells = "";
-    for (var r = 0; r < p.h; r++) {
-      for (var c = 0; c < p.w; c++) {
-        var ix = -1;
-        for (var i = 0; i < p.whites.length; i++) if (p.whites[i][0] === r && p.whites[i][1] === c) ix = i;
-        if (ix < 0) cells += '<div class="kcell block"></div>';
-        else cells += '<button class="cell' + (view.sel === ix ? " on" : "") + '" type="button" data-act="kcell" data-n="' + ix + '">' +
-          (view.grid[ix] || "") + "</button>";
+    for (rr = 0; rr < H; rr++) {
+      for (cc = 0; cc < W; cc++) {
+        var cell = grid[rr][cc];
+        if (cell.white >= 0) {
+          cells += '<button class="cell' + (view.sel === cell.white ? " on" : "") + '" type="button" data-act="kcell" data-n="' + cell.white + '">' +
+            (view.grid[cell.white] || "") + "</button>";
+        } else if (cell.across && cell.down) {
+          cells += '<div class="ksum both"><b class="kd">' + cell.down + '</b><b class="ka">' + cell.across + "</b></div>";
+        } else if (cell.across || cell.down) {
+          cells += '<div class="ksum one"><b>' + (cell.across || cell.down) + "</b></div>";
+        } else cells += '<div class="ksum empty"></div>';
       }
     }
     var pad = "";
     for (var d = 1; d <= 9; d++) pad += '<button type="button" data-act="kdigit" data-n="' + d + '">' + d + "</button>";
     pad += '<button type="button" data-act="kdigit" data-n="0">×</button>';
-    html(head("Какуро · " + (view.level + 1) + " / 15") + helpBtn("kakuro") + tools() +
+    html(head("Какуро · " + (view.level + 1) + " / 15") + ribbon("kakuro") + helpBtn("kakuro") + tools() +
       '<div class="card clues"><ol>' + lines + "</ol></div>" +
       '<p class="msg">' + esc(view.clue || "Цифры от 1 до 9, в одном ряду без повторов.") + "</p>" +
-      '<div class="grid kgrid" style="grid-template-columns:repeat(' + p.w + ',1fr);width:min(100%,300px)">' + cells + "</div>" +
+      '<div class="wood"><div class="grid kgrid" style="grid-template-columns:repeat(' + (p.w + 1) + ',1fr)">' + cells + "</div></div>" +
       '<div class="pad">' + pad + "</div>" +
       '<button class="btn gold" type="button" data-act="check">Проверить</button>');
   }
@@ -984,7 +1012,10 @@
   }
 
   function onShow(name) {
-    if (name !== "logic-intro" && name !== "logic" && name !== "logic-result") return;
+    if (name !== "logic-intro" && name !== "logic" && name !== "logic-result") {
+      document.body.classList.remove("lg-street", "lg-desk", "lg-play");
+      return;
+    }
     if (name === "logic-intro") {
       if (view.name === "win" && view.id) view = { name: "levels", id: view.id };
       else if (view.name === "tutor" && !tutorSeen()) view = { name: "tutor-offer", pending: view.pending || { kind: "levels", id: "logic" } };
