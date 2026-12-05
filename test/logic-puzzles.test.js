@@ -2,6 +2,7 @@
 var assert = require("assert");
 var engine = require("../prototype/engine.js");
 var data = require("../js/logic-data.js");
+var phrases = require("../js/logic-phrases.js");
 
 assert.strictEqual(data.sudoku.length, 15);
 assert.strictEqual(data.logic.length, 15);
@@ -44,8 +45,16 @@ data.sudoku.forEach(function (p, i) {
 });
 
 data.logic.forEach(function (p, i) {
-  assert.ok(p.clues.length >= 6 && p.clues.length <= 12, "clues " + i + " " + p.clues.length);
+  var lo = p.n === 3 ? 3 : 6;
+  var hi = p.n === 3 ? 8 : 12;
+  assert.ok(p.clues.length >= lo && p.clues.length <= hi, "clues " + i + " " + p.clues.length);
   assert.strictEqual(engine.countEinstein(p, 2), 1, "logic unique " + i);
+  p.clues.forEach(function (c, k) {
+    var text = phrases.phrase(c);
+    assert.ok(text && text.length > 8, "phrase " + i + ":" + k);
+    assert.ok(text.indexOf("в одном доме") < 0, text);
+    assert.strictEqual(phrases.clueBroken(p.solution, p.cats, c), false, "holds " + i + ":" + k);
+  });
   p.cats.forEach(function (cat, ci) {
     var houses = {};
     cat.values.forEach(function (_, vi) {
@@ -83,6 +92,12 @@ assert.ok(tutor, "tutorial puzzle");
 assert.strictEqual(tutor.n, 3, "tutorial houses");
 assert.ok(tutor.clues.length >= 3 && tutor.clues.length <= 4, "tutorial clues");
 assert.strictEqual(engine.countEinstein(tutor, 2), 1, "tutorial unique");
+tutor.clues.forEach(function (c) {
+  assert.ok(phrases.phrase(c).indexOf("в одном доме") < 0);
+});
+assert.strictEqual(phrases.phrase({ k: "same", a: ["city", "Рязань"], b: ["year", "2010"] }), "Тот, кто из Рязани, поселился в 2010 году.");
+assert.strictEqual(phrases.phrase({ k: "same", a: ["job", "юрист"], b: ["city", "Орёл"] }), "Юрист родом из Орла.");
+assert.strictEqual(phrases.phrase({ k: "imm", a: ["job", "врач"], b: ["name", "Борис"] }), "Врач живёт сразу слева от дома, где живёт Борис.");
 tutor.cats.forEach(function (cat, ci) {
   var houses = {};
   cat.values.forEach(function (_, vi) {

@@ -174,6 +174,40 @@ body.lg-play .signature{display:none}
 .lg .kgrid .kcell.block {background:#1f3d20; border:2px solid #1f3d20; box-shadow:none; min-height:72px}
 .lg .kgrid .cell.on {box-shadow:inset 0 0 0 3px #1f3d20; background:#fff}
 .lg .clues {max-height:36vh; font-size:18px}
+.lg .aim-line {margin:8px 0; text-align:center; font-size:18px; font-weight:800; color:var(--green-dark)}
+.lg .street {display:flex; gap:6px; align-items:flex-start; justify-content:space-between}
+.lg .house {flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:4px}
+.lg .home {width:100%; height:auto; display:block}
+.lg .hn {text-align:center; font-family:var(--head); font-size:18px; color:var(--green-dark); margin:0}
+.lg .slot {
+  width:100%; min-height:54px; padding:4px 3px; border-radius:12px; border:2px solid var(--gold);
+  background:linear-gradient(180deg,#fff,#f6efe0); color:var(--green-dark); font-weight:800
+}
+.lg .slot-k {display:flex; align-items:center; justify-content:center; gap:3px; font-size:16px; color:var(--gold-dark)}
+.lg .slot-k svg {width:16px; height:16px; flex:none}
+.lg .slot-v {display:block; margin-top:2px; font-size:18px; line-height:1.15; word-break:break-word}
+.lg .street.n5 .slot {min-height:48px; padding:3px 2px}
+.lg .street.n5 .slot-v, .lg .street.n5 .slot-k {font-size:16px}
+.lg .slot .nos {display:block; margin-top:2px; font-size:16px; line-height:1.1; color:#7a2e16; text-decoration:line-through; font-weight:700}
+.lg .street.n5 .slot .nos {font-size:16px}
+.lg .slot.aim {outline:3px solid var(--gold-dark); outline-offset:1px}
+.lg .slot.on {box-shadow:inset 0 0 0 3px var(--green)}
+.lg .clue-row {display:flex; flex-direction:column; gap:8px; margin:8px 0}
+.lg .clue-card {
+  width:100%; min-height:52px; padding:10px 12px; border-radius:14px; text-align:left;
+  border:2px solid rgba(196,154,60,.55); background:#fffdf8; color:var(--text);
+  font:inherit; font-size:18px; font-weight:700; line-height:1.35
+}
+.lg .clue-card.seen {background:#f4ecd6; color:var(--muted)}
+.lg .clue-card.on {border-color:var(--green); background:#e7f3df}
+.lg .clue-card.bad {background:#f6d2c4; border-color:#9a3b1e}
+.lg .picker {align-items:flex-end; padding:0}
+.lg .picker .sheet-card {border-radius:22px 22px 0 0; max-height:70vh}
+.lg .pick-list {display:flex; flex-direction:column; gap:8px}
+.lg .pick-list .choice {font-size:20px}
+.lg .pick-list .choice small {display:block; font-size:16px; font-weight:700; color:var(--gold-dark)}
+.lg .pick-list .choice.on {background:var(--ok-bg); border-color:var(--ok)}
+.lg .pick-list .choice.no {text-decoration:line-through; color:#7a2e16}
 .lg .clues b {color:#1f3d20; font-size:20px}
 .lg .pad button {min-width:52px; min-height:56px; border-radius:14px; background:linear-gradient(180deg,#2e5b2b,#1f3d20); box-shadow:0 4px 0 #142814}
 .lg .card.win {position:relative; box-shadow:0 0 0 3px rgba(196,154,60,.45), 0 16px 36px rgba(60,50,20,.16)}

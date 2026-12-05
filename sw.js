@@ -23,6 +23,7 @@ var ASSETS = [
   "./js/wordgame.js" + V,
   "./js/mahjong.js" + V,
   "./js/logic-data.js" + V,
+  "./js/logic-phrases.js" + V,
   "./js/logic.js" + V,
   "./js/data.js" + V,
   "./js/farm-data.js" + V,
