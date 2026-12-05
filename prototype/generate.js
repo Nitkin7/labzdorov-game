@@ -91,15 +91,8 @@ var JOBS = ["врач", "учитель", "инженер", "юрист", "пи�
 var CITIES = ["Казань", "Тверь", "Псков", "Омск", "Вологда", "Рязань", "Томск", "Пермь", "Муром", "Кострома", "Пенза", "Курск", "Орёл", "Тамбов", "Брянск"];
 var YEARS = ["1974", "1979", "1983", "1986", "1990", "1994", "1998", "2001", "2004", "2007", "2010", "2013", "2016", "2019", "2022"];
 
-function clueText(c) {
-  if (c.k === "same") return c.a[1] + " и «" + c.b[1] + "» — в одном доме.";
-  if (c.k === "not") return c.a[1] + " не связан(а) с «" + c.b[1] + "».";
-  if (c.k === "at") return "«" + c.a[1] + "» — в доме " + (c.h + 1) + ".";
-  if (c.k === "left") return "Дом «" + c.a[1] + "» левее дома «" + c.b[1] + "».";
-  if (c.k === "imm") return "«" + c.a[1] + "» сразу слева от «" + c.b[1] + "».";
-  if (c.k === "next") return "«" + c.a[1] + "» и «" + c.b[1] + "» — в соседних домах.";
-  return "";
-}
+var phrases = require("../js/logic-phrases.js");
+function clueText(c) { return phrases.phrase(c); }
 
 function einsteinFacts(cats, sol) {
   var facts = [];

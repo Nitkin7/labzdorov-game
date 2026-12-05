@@ -2,24 +2,59 @@
 var assert = require("assert");
 var engine = require("../prototype/engine.js");
 var data = require("../js/logic-data.js");
+var phrases = require("../js/logic-phrases.js");
 
 assert.strictEqual(data.sudoku.length, 15);
 assert.strictEqual(data.logic.length, 15);
 assert.strictEqual(data.kakuro.length, 15);
 assert.strictEqual(data.pattern.length, 15);
 
+function regionDup(cells, label) {
+  var seen = {};
+  cells.forEach(function (v) {
+    assert.ok(v >= 1, label + " empty");
+    assert.ok(!seen[v], label + " dup " + v);
+    seen[v] = 1;
+  });
+}
 data.sudoku.forEach(function (p, i) {
   var n = p.size;
   var givens = p.givens.split("").map(Number);
   var solution = p.solution.split("").map(Number);
+  if (n === 6) { assert.strictEqual(p.br, 2, "6x6 rows in a block"); assert.strictEqual(p.bc, 3, "6x6 cols in a block"); }
+  if (n === 9) { assert.strictEqual(p.br, 3); assert.strictEqual(p.bc, 3); }
   assert.strictEqual(engine.countSudoku(givens, n, p.br, p.bc, 2), 1, "sudoku unique " + i);
   assert.strictEqual(engine.countSudoku(solution, n, p.br, p.bc, 2), 1, "sudoku full " + i);
   for (var k = 0; k < givens.length; k++) if (givens[k]) assert.strictEqual(givens[k], solution[k], "sudoku given " + i);
+  var r, c, rr, cc;
+  for (r = 0; r < n; r++) {
+    var row = [];
+    for (c = 0; c < n; c++) row.push(solution[r * n + c]);
+    regionDup(row, "row " + i + ":" + r);
+  }
+  for (c = 0; c < n; c++) {
+    var col = [];
+    for (r = 0; r < n; r++) col.push(solution[r * n + c]);
+    regionDup(col, "col " + i + ":" + c);
+  }
+  for (r = 0; r < n; r += p.br) for (c = 0; c < n; c += p.bc) {
+    var block = [];
+    for (rr = 0; rr < p.br; rr++) for (cc = 0; cc < p.bc; cc++) block.push(solution[(r + rr) * n + c + cc]);
+    regionDup(block, "block " + i + " " + p.br + "x" + p.bc + " @" + r + "," + c);
+  }
 });
 
 data.logic.forEach(function (p, i) {
-  assert.ok(p.clues.length >= 6 && p.clues.length <= 12, "clues " + i + " " + p.clues.length);
+  var lo = p.n === 3 ? 3 : 6;
+  var hi = p.n === 3 ? 8 : 12;
+  assert.ok(p.clues.length >= lo && p.clues.length <= hi, "clues " + i + " " + p.clues.length);
   assert.strictEqual(engine.countEinstein(p, 2), 1, "logic unique " + i);
+  p.clues.forEach(function (c, k) {
+    var text = phrases.phrase(c);
+    assert.ok(text && text.length > 8, "phrase " + i + ":" + k);
+    assert.ok(text.indexOf("в одном доме") < 0, text);
+    assert.strictEqual(phrases.clueBroken(p.solution, p.cats, c), false, "holds " + i + ":" + k);
+  });
   p.cats.forEach(function (cat, ci) {
     var houses = {};
     cat.values.forEach(function (_, vi) {
@@ -57,6 +92,12 @@ assert.ok(tutor, "tutorial puzzle");
 assert.strictEqual(tutor.n, 3, "tutorial houses");
 assert.ok(tutor.clues.length >= 3 && tutor.clues.length <= 4, "tutorial clues");
 assert.strictEqual(engine.countEinstein(tutor, 2), 1, "tutorial unique");
+tutor.clues.forEach(function (c) {
+  assert.ok(phrases.phrase(c).indexOf("в одном доме") < 0);
+});
+assert.strictEqual(phrases.phrase({ k: "same", a: ["city", "Рязань"], b: ["year", "2010"] }), "Тот, кто из Рязани, поселился в 2010 году.");
+assert.strictEqual(phrases.phrase({ k: "same", a: ["job", "юрист"], b: ["city", "Орёл"] }), "Юрист родом из Орла.");
+assert.strictEqual(phrases.phrase({ k: "imm", a: ["job", "врач"], b: ["name", "Борис"] }), "Врач живёт сразу слева от дома, где живёт Борис.");
 tutor.cats.forEach(function (cat, ci) {
   var houses = {};
   cat.values.forEach(function (_, vi) {

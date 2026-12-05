@@ -14,21 +14,21 @@
     logic: {
       title: "Логическая таблица",
       points: [
-        "В каждом доме одно имя, одно дело, один город и, если год есть в задаче, один год.",
-        "Строка — это значение, столбец — дом. Нажатие меняет клетку по кругу: пусто, галочка «здесь», крестик «точно нет».",
-        "В строке только одна галочка. Крестик — пометка, что здесь этого быть не может.",
-        "Подсказка говорит о связи: кто с кем в одном доме или кто стоит сразу слева. Готовый список она не выдаёт.",
-        "Когда галочки стоят, нажмите «Проверить». Если что-то не так, очки не снимаются — клетку можно исправить."
+        "На улице несколько домов. У каждого дома свои слоты: имя, дело и, если есть в задаче, город и год.",
+        "Нажмите пустой слот со знаком вопроса. Снизу откроются фишки. Выберите жильца — он встанет в этот дом.",
+        "Если фишка уже стоит в другом доме, выбор перенесёт её сюда. «Очистить» снимает слот.",
+        "«Точно не здесь» зачёркивает вариант для этого дома. Зачёркнутые пометки видны в слоте мелко.",
+        "Подсказку можно отметить «учтено». «Проверить» сверяет улицу. Ошибка не снимает очки."
       ]
     },
     sudoku: {
       title: "Судоку",
       points: [
         "В каждой строке, каждом столбце и каждом блоке цифры не повторяются.",
-        "Поле 6×6: цифры от 1 до 6, блок из 2 строк и 3 столбцов. Поле 9×9: цифры от 1 до 9, блок 3×3.",
-        "Серые цифры уже стоят на своих местах. Свою цифру ставите в пустую клетку.",
-        "«Карандаш» оставляет в клетке мелкие пометки. Это не ответ, их можно стереть.",
-        "«Ошибки» подсвечивает повтор в строке, столбце или блоке и не показывает верную цифру."
+        "В поле 6×6 блок — 2 строки на 3 столбца, выделен толстой линией. Цифры от 1 до 6. Это не квадрат 3×3.",
+        "В поле 9×9 блок — квадрат 3×3, тоже между толстыми линиями. Цифры от 1 до 9.",
+        "Серые цифры уже стоят. Свою ставите в пустую клетку. Одинаковые цифры подсвечиваются.",
+        "Повтор в строке, столбце или блоке отмечается мягким красным. «Карандаш» пишет пометки, не ответ."
       ],
       example: "sudoku"
     },
@@ -59,17 +59,17 @@
     "«Отменить» — возвращает предыдущий ход.",
     "«Время» — показывает или прячет часы. Лучшее время всё равно запоминается."
   ];
-  var TUTOR_INTRO = "Три дома стоят в ряд. В каждом одно имя и одно дело. Клетка отвечает на вопрос «это здесь?». Пустая клетка — вы ещё не решили. Галочка — да. Крестик — точно нет. Нажмите «Дальше».";
+  var TUTOR_INTRO = "Перед вами три дома. Под каждым слот для имени и для дела. Знак вопроса — слот ещё пуст. Нажмите «Дальше».";
   var TUTOR_SAY = [
-    "Первая подсказка прямая: Анна живёт в первом доме. Нажмите подсвеченную клетку в строке «Анна».",
-    "Вторая подсказка: Анна и врач — в одном доме. Анна уже в первом, значит врач тоже там. Поставьте галочку.",
-    "Крестик — это «точно нет». Покажем его на Борисе в третьем доме. Сначала нажмите подсвеченную клетку: появится галочка.",
-    "Третья подсказка: врач живёт сразу слева от Бориса. Врач в доме 1, значит Борис в доме 2. Поставьте галочку.",
-    "Анна в первом доме, Борис во втором. Для Веры остался третий дом. Поставьте галочку.",
-    "Четвёртая подсказка: Вера и повар — в одном доме. Вера в третьем, значит повар тоже. Поставьте галочку.",
-    "Осталось дело «учитель». Свободен второй дом, рядом с Борисом. Поставьте галочку."
+    "Первая подсказка: Анна живёт в первом доме. Нажмите слот «Имя» у дома 1 и выберите Анну.",
+    "Анна — врач. Откройте слот «Дело» у дома 1 и выберите врача.",
+    "Бориса в третьем доме точно нет. Откройте «Имя» у дома 3, нажмите «Точно не здесь» и выберите Бориса.",
+    "Врач живёт сразу слева от дома, где живёт Борис. Врач уже в доме 1, значит Борис в доме 2. Откройте «Имя» у дома 2 и выберите Бориса.",
+    "Для Веры остался третий дом. Откройте «Имя» у дома 3 и выберите Веру.",
+    "Вера — повар. Откройте «Дело» у дома 3 и выберите повара.",
+    "Остался учитель, рядом с Борисом во втором доме. Откройте «Дело» у дома 2 и выберите учителя."
   ];
-  var TUTOR_DONE = "Таблица разобрана. В ступенях дома, подсказки и клетки те же: пусто, галочка «здесь», крестик «точно нет». Ошибка ничего не снимает. «Подсказка» открывает одну клетку, «Отменить» возвращает ход, «Время» показывает часы.";
+  var TUTOR_DONE = "Улица собрана. В ступенях всё то же: слот, фишка и пометка «точно нет». Ошибка ничего не снимает. «Подсказка» заполняет один слот, «Отменить» возвращает ход, «Время» показывает часы.";
 
   function load() {
     try {
@@ -82,7 +82,7 @@
     raw.best = raw.best || {};
     raw.showTime = !!raw.showTime;
     raw.sound = raw.sound !== false;
-    raw.errors = !!raw.errors;
+    if (typeof raw.errors !== "boolean") raw.errors = true;
     ["logic", "sudoku", "kakuro", "pattern"].forEach(function (id) {
       if (!Array.isArray(raw.done[id])) raw.done[id] = [];
     });
@@ -188,8 +188,10 @@
       '<button class="btn' + (state.showTime ? " on" : "") + '" type="button" data-act="time">Время</button>' +
       '<button class="btn' + (state.sound ? " on" : "") + '" type="button" data-act="sound">Звук</button>' +
       '<button class="btn" type="button" data-act="hint">Подсказка ' + (view.hintsLeft == null ? "" : view.hintsLeft) + "</button>" +
-      (view.undo ? '<button class="btn" type="button" data-act="undo">Отменить</button>' : "") +
-      (view.id === "sudoku" ? '<button class="btn' + (state.errors ? " on" : "") + '" type="button" data-act="errors">Ошибки</button><button class="btn' + (view.notes ? " on" : "") + '" type="button" data-act="notes">Карандаш</button>' : "") +
+      (view.undo && view.undo.length ? '<button class="btn" type="button" data-act="undo">Отменить</button>' : "") +
+      (view.id === "sudoku" || view.id === "logic" ? '<button class="btn' + (state.errors ? " on" : "") + '" type="button" data-act="errors">Ошибки</button>' : "") +
+      (view.id === "sudoku" ? '<button class="btn' + (view.notes ? " on" : "") + '" type="button" data-act="notes">Карандаш</button>' : "") +
+      (view.id === "logic" && !view.tutor ? '<button class="btn' + (view.book ? " on" : "") + '" type="button" data-act="book">Блокнот</button>' : "") +
       "</div>";
   }
   function head(title) {
@@ -197,7 +199,22 @@
     return '<div class="top"><button class="btn" type="button" data-act="back">← Назад</button><b>' + title + "</b></div>" + clock;
   }
 
+  function scene() {
+    var desk = view.name === "sudoku" || view.name === "kakuro" || (view.name === "win" && (view.id === "sudoku" || view.id === "kakuro"));
+    var street = !desk && (view.name === "hub" || view.name === "levels" || view.name === "tutor" || view.name === "tutor-offer" || view.name === "pattern" || view.name === "logic" || view.name === "win");
+    document.body.classList.toggle("lg-desk", !!desk);
+    document.body.classList.toggle("lg-street", !!street);
+  }
+  function ribbon(id) {
+    var bits = "";
+    for (var i = 0; i < 15; i++) {
+      var cls = (state.done[id] && state.done[id][i] ? " on" : "") + (view.id === id && view.level === i ? " here" : "");
+      bits += '<i class="' + cls + '"></i>';
+    }
+    return '<div class="ribbon" aria-label="Пройденные ступени">' + bits + "</div>";
+  }
   function render() {
+    scene();
     document.body.classList.toggle("lg-play", view.name === "logic" || view.name === "sudoku" || view.name === "kakuro" || view.name === "pattern" || view.name === "tutor" || view.name === "win");
     clearInterval(clockTimer);
     if (view.name === "hub") renderHub();
@@ -232,22 +249,39 @@
       card("pattern", "Ряды, аналогии и фигуры. Правила не с первого взгляда.") + "</div>"
     );
   }
+  function typeIcon(id) {
+    if (id === "logic") return '<img src="assets/logic/house1.webp" alt="">';
+    if (id === "sudoku" || id === "kakuro") return '<img class="wood-thumb" src="assets/logic/wood.webp" alt="">';
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="24" r="6" fill="#2e5b2b"/><rect x="24" y="18" width="12" height="12" rx="2" fill="#c49a3c"/></svg>';
+  }
   function card(id, text) {
     var n = state.done[id].filter(Boolean).length;
-    return '<div class="game"><button class="game-open" type="button" data-act="open" data-id="' + id + '"><b>' + NAMES[id] + "</b><span>" + text +
-      '</span><br><em>Пройдено ' + n + " из 15</em></button>" + helpBtn(id) + "</div>";
+    var pct = Math.round(n / 15 * 100);
+    return '<article class="game"><div class="game-top"><span class="game-ic">' + typeIcon(id) + '</span><div><b>' + NAMES[id] + "</b><span>" + text +
+      '</span></div></div><div class="meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div><em>Пройдено ' + n + " из 15</em>" +
+      '<button class="btn play" type="button" data-act="open" data-id="' + id + '">Играть</button>' + helpBtn(id) + "</article>";
   }
   function helpBtn(id) {
-    return '<button class="btn help-wide" type="button" data-act="help" data-id="' + id + '">Как играть</button>';
+    return '<button class="help-link" type="button" data-act="help" data-id="' + id + '"><span class="q" aria-hidden="true">?</span> Как играть</button>';
   }
   function renderLevels() {
     var buttons = "";
+    var next = 0;
+    var done = 0;
+    var found = false;
     for (var i = 0; i < 15; i++) {
       var best = state.best[view.id + ":" + i];
-      buttons += '<button class="lv' + (state.done[view.id][i] ? " done" : "") + '" type="button" data-act="level" data-n="' + i + '">' +
+      var solved = !!state.done[view.id][i];
+      if (solved) done++;
+      else if (!found) { next = i; found = true; }
+      buttons += '<button class="lv' + (solved ? " done" : "") + '" type="button" data-act="level" data-n="' + i + '">' +
+        (solved ? '<span class="star" aria-hidden="true">★</span>' : "") +
         (i + 1) + (best ? "<small>" + fmt(best) + "</small>" : "") + "</button>";
     }
-    html(head(NAMES[view.id]) + helpBtn(view.id) + '<p class="note">От лёгких к трудным. Время можно скрыть — лучшее всё равно запомнится.</p><div class="levels">' + buttons + "</div>");
+    html(head(NAMES[view.id]) + ribbon(view.id) +
+      '<div class="play-row"><button class="btn play" type="button" data-act="level" data-n="' + next + '">Играть</button>' + helpBtn(view.id) + "</div>" +
+      '<div class="meter" aria-hidden="true"><i style="width:' + Math.round(done / 15 * 100) + '%"></i></div>' +
+      '<p class="note">Ступень ' + (next + 1) + " из 15. Время можно скрыть — лучшее всё равно запомнится.</p><div class=\"levels\">" + buttons + "</div>");
   }
 
   function start(id, level) {
@@ -256,6 +290,9 @@
     if (id === "logic") {
       view.mark = puzzle.cats.map(function (cat) { return cat.values.map(function () { return -1; }); });
       view.no = puzzle.cats.map(function (cat) { return cat.values.map(function () { return {}; }); });
+      view.seen = {};
+      view.pick = null;
+      view.book = false;
     } else if (id === "sudoku") {
       view.grid = puzzle.givens.split("").map(Number);
       view.given = view.grid.map(function (n) { return n > 0; });
@@ -271,13 +308,112 @@
     reveal();
   }
   function snapshot() {
+    if (!view.undo) view.undo = [];
     view.undo.push(JSON.stringify({
-      mark: view.mark, no: view.no, grid: view.grid, pencil: view.pencil, sel: view.sel, hidden: view.hidden
+      mark: view.mark, no: view.no, seen: view.seen, grid: view.grid, pencil: view.pencil, sel: view.sel, hidden: view.hidden
     }));
     if (view.undo.length > 40) view.undo.shift();
   }
 
+  function phrases() { return window.LZPhrases; }
+  function clueLine(c) { return phrases() ? phrases().phrase(c) : (c.text || ""); }
+  function goalLine(cats) { return phrases() ? phrases().goalText(cats) : "Расселите жильцов по домам."; }
+  function brokenClue(puzzle, c) {
+    return phrases() && state.errors !== false && phrases().clueBroken(view.mark, puzzle.cats, c);
+  }
+  function occupant(ci, h) {
+    if (!view.mark || !view.mark[ci]) return -1;
+    for (var v = 0; v < view.mark[ci].length; v++) if (view.mark[ci][v] === h) return v;
+    return -1;
+  }
+  function catIcon(id) {
+    if (id === "name") return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="#1f3d20"/><path d="M5.5 19.5c1.1-3.2 3.4-4.8 6.5-4.8s5.4 1.6 6.5 4.8" fill="#1f3d20"/></svg>';
+    if (id === "job") return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2" fill="#c49a3c"/><path d="M9 9V6.5h6V9" fill="none" stroke="#1f3d20" stroke-width="1.6"/></svg>';
+    if (id === "city") return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10" fill="#f4ecd6" stroke="#1f3d20" stroke-width="1.5"/><rect x="10" y="13" width="4" height="7" fill="#c49a3c"/></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" fill="#fffdf6" stroke="#1f3d20" stroke-width="1.5"/><path d="M4 9.5h16" stroke="#c49a3c" stroke-width="2"/><path d="M8 3.5v4M16 3.5v4" stroke="#1f3d20" stroke-width="1.5"/></svg>';
+  }
+  function housePic(h) {
+    return '<img class="home-pic" src="assets/logic/house' + ((h % 5) + 1) + '.webp" alt="">';
+  }
+  function placeAt(ci, vi, h) {
+    snapshot();
+    view.mark[ci][vi] = h;
+    if (view.no[ci][vi][h]) view.no[ci][vi][h] = false;
+    for (var v = 0; v < view.mark[ci].length; v++) if (v !== vi && view.mark[ci][v] === h) view.mark[ci][v] = -1;
+  }
+  function forbidAt(ci, vi, h) {
+    snapshot();
+    if (view.mark[ci][vi] === h) view.mark[ci][vi] = -1;
+    view.no[ci][vi][h] = !view.no[ci][vi][h];
+  }
+  function clearSlot(ci, h) {
+    snapshot();
+    for (var v = 0; v < view.mark[ci].length; v++) {
+      if (view.mark[ci][v] === h) view.mark[ci][v] = -1;
+      view.no[ci][v][h] = false;
+    }
+  }
+  function streetHtml(puzzle, aim) {
+    var houses = "";
+    for (var h = 0; h < puzzle.n; h++) {
+      var slots = puzzle.cats.map(function (cat, ci) {
+        var who = occupant(ci, h);
+        var nos = [];
+        cat.values.forEach(function (val, vi) { if (view.no[ci][vi][h]) nos.push(val); });
+        var aimed = aim && aim.ci === ci && aim.h === h;
+        var open = view.pick && view.pick.ci === ci && view.pick.h === h;
+        return '<button class="slot' + (aimed ? " aim" : "") + (open ? " on" : "") + '" type="button" data-act="slot" data-c="' + ci + '" data-h="' + h + '">' +
+          '<span class="slot-k">' + catIcon(cat.id) + esc(cat.title) + "</span>" +
+          '<span class="slot-v">' + (who >= 0 ? esc(cat.values[who]) : "?") + "</span>" +
+          (nos.length ? '<span class="nos">' + nos.map(esc).join(" ") + "</span>" : "") +
+          "</button>";
+      }).join("");
+      houses += '<div class="house"><span class="medal">' + (h + 1) + "</span>" + housePic(h) + slots + "</div>";
+    }
+    return '<div class="street n' + puzzle.n + '">' + houses + "</div>";
+  }
+  function clueCards(puzzle, tutorStep) {
+    return '<div class="clue-row">' + puzzle.clues.map(function (c, i) {
+      var cls = "clue-card";
+      if (view.seen && view.seen[i]) cls += " seen";
+      if (brokenClue(puzzle, c)) cls += " bad";
+      if (tutorStep && tutorStep.clue === i) cls += " on";
+      var mark = view.seen && view.seen[i] ? "✓ " : "";
+      return '<button class="' + cls + '" type="button" data-act="clue-seen" data-n="' + i + '">' + mark + esc(clueLine(c)) + "</button>";
+    }).join("") + "</div>";
+  }
+  function pickerHtml(puzzle) {
+    if (!view.pick) return "";
+    var ci = view.pick.ci, h = view.pick.h;
+    var cat = puzzle.cats[ci];
+    var chips = cat.values.map(function (val, vi) {
+      var where = view.mark[ci][vi];
+      var here = where === h;
+      var note = here ? "здесь" : (where >= 0 ? "дом " + (where + 1) : "");
+      var crossed = view.no[ci][vi][h];
+      return '<button class="choice' + (here ? " on" : "") + (crossed ? " no" : "") + '" type="button" data-act="pick-val" data-v="' + vi + '">' +
+        esc(val) + (note ? "<small>" + note + "</small>" : "") + "</button>";
+    }).join("");
+    return '<div class="sheet picker" data-act="picker-close" role="dialog" aria-label="Выбор для дома">' +
+      '<div class="sheet-card"><div class="sheet-body"><h2>' + esc(cat.title) + " · дом " + (h + 1) + "</h2>" +
+      '<div class="gold"></div><div class="pick-list">' + chips + "</div></div>" +
+      '<div class="sheet-foot">' +
+      '<button class="btn' + (view.pick.noMode ? " on" : "") + '" type="button" data-act="slot-no">Точно не здесь</button>' +
+      '<button class="btn" type="button" data-act="slot-clear">Очистить</button>' +
+      '<button class="btn help-wide" type="button" data-act="picker-close">Закрыть</button></div></div></div>';
+  }
   function renderLogic() {
+    if (view.book) return renderNotebook();
+    var p = DATA.logic[view.level];
+    html(head("Улица · " + (view.level + 1) + " из 15") + ribbon("logic") + helpBtn("logic") + tools() +
+      '<p class="aim-line">' + esc(goalLine(p.cats)) + "</p>" +
+      streetHtml(p, null) +
+      clueCards(p, null) +
+      '<p class="msg">' + esc(view.clue || "Нажмите слот и выберите жильца.") + "</p>" +
+      '<button class="btn gold" type="button" data-act="check">Проверить</button>' +
+      pickerHtml(p));
+  }
+  function renderNotebook() {
     var p = DATA.logic[view.level];
     var cols = p.n;
     var body = p.cats.map(function (cat, ci) {
@@ -308,18 +444,30 @@
   function renderSudoku() {
     var p = DATA.sudoku[view.level];
     var n = p.size;
+    var sr = (view.sel / n) | 0, sc = view.sel % n;
+    var selVal = view.grid[view.sel];
     var cells = view.grid.map(function (v, i) {
-      var cls = "cell" + (view.given[i] ? " given" : "") + (view.sel === i ? " on" : "");
-      if (state.errors && !view.given[i] && v && conflict(i, v, n, p.br, p.bc)) cls += " bad";
+      var r = (i / n) | 0, c = i % n;
+      var cls = "cell" + (view.given[i] ? " given" : " typed") + (view.sel === i ? " on" : "");
+      if (c % p.bc === p.bc - 1 && c !== n - 1) cls += " block-r";
+      if (r % p.br === p.br - 1 && r !== n - 1) cls += " block-b";
+      if ((((r / p.br) | 0) + ((c / p.bc) | 0)) % 2) cls += " shade";
+      var sameBlock = ((r / p.br) | 0) === ((sr / p.br) | 0) && ((c / p.bc) | 0) === ((sc / p.bc) | 0);
+      if (i !== view.sel && (r === sr || c === sc || sameBlock)) cls += " peer";
+      if (selVal && v === selVal) cls += " same";
+      if (state.errors !== false && v && conflict(i, v, n, p.br, p.bc)) cls += " bad";
+      if (view.flash === i) cls += " pop";
       var inner = v ? String(v) : noteText(view.pencil[i]);
       return '<button class="' + cls + '" type="button" data-act="cell" data-n="' + i + '"' + (view.given[i] ? " disabled" : "") + ">" + inner + "</button>";
     }).join("");
+    view.flash = null;
     var pad = "";
     for (var d = 1; d <= n; d++) pad += '<button type="button" data-act="digit" data-n="' + d + '">' + d + "</button>";
     pad += '<button type="button" data-act="digit" data-n="0">×</button>';
-    html(head(n + "×" + n + " · " + (view.level + 1) + " / 15") + helpBtn("sudoku") + tools() +
-      '<p class="msg">' + esc(view.clue || (view.notes ? "Карандаш: пометки в клетке." : "Выберите клетку и цифру.")) + "</p>" +
-      '<div class="grid" style="grid-template-columns:repeat(' + n + ",1fr);width:" + (n === 9 ? "100%" : "min(100%,340px)") + '">' + cells + "</div>" +
+    var blockNote = n === 6 ? "Блок — 2 строки на 3 столбца, между толстыми линиями." : "Блок — квадрат 3×3 между толстыми линиями.";
+    html(head(n + "×" + n + " · " + (view.level + 1) + " / 15") + ribbon("sudoku") + helpBtn("sudoku") + tools() +
+      '<p class="msg">' + esc(view.clue || blockNote) + "</p>" +
+      '<div class="wood"><div class="sudo s' + n + '" style="grid-template-columns:repeat(' + n + ',1fr)">' + cells + "</div></div>" +
       '<div class="pad">' + pad + "</div>");
   }
   function noteText(map) {
@@ -349,23 +497,38 @@
       return "<li>" + (across ? "Вправо" : "Вниз") + " от ряда " + (a[0] + 1) + ", столбца " + (a[1] + 1) +
         ": сумма <b>" + run.sum + "</b>, клеток " + run.idx.length + ".</li>";
     }).join("");
+    var H = p.h + 1, W = p.w + 1, grid = [], rr, cc;
+    for (rr = 0; rr < H; rr++) {
+      grid[rr] = [];
+      for (cc = 0; cc < W; cc++) grid[rr][cc] = { across: 0, down: 0, white: -1 };
+    }
+    for (var wi = 0; wi < p.whites.length; wi++) grid[p.whites[wi][0] + 1][p.whites[wi][1] + 1].white = wi;
+    p.runs.forEach(function (run) {
+      var a = run.cells[0], b = run.cells[1];
+      if (a[0] === b[0]) grid[a[0] + 1][a[1]].across = run.sum;
+      else grid[a[0]][a[1] + 1].down = run.sum;
+    });
     var cells = "";
-    for (var r = 0; r < p.h; r++) {
-      for (var c = 0; c < p.w; c++) {
-        var ix = -1;
-        for (var i = 0; i < p.whites.length; i++) if (p.whites[i][0] === r && p.whites[i][1] === c) ix = i;
-        if (ix < 0) cells += '<div class="kcell block"></div>';
-        else cells += '<button class="cell' + (view.sel === ix ? " on" : "") + '" type="button" data-act="kcell" data-n="' + ix + '">' +
-          (view.grid[ix] || "") + "</button>";
+    for (rr = 0; rr < H; rr++) {
+      for (cc = 0; cc < W; cc++) {
+        var cell = grid[rr][cc];
+        if (cell.white >= 0) {
+          cells += '<button class="cell' + (view.sel === cell.white ? " on" : "") + '" type="button" data-act="kcell" data-n="' + cell.white + '">' +
+            (view.grid[cell.white] || "") + "</button>";
+        } else if (cell.across && cell.down) {
+          cells += '<div class="ksum both"><b class="kd">' + cell.down + '</b><b class="ka">' + cell.across + "</b></div>";
+        } else if (cell.across || cell.down) {
+          cells += '<div class="ksum one"><b>' + (cell.across || cell.down) + "</b></div>";
+        } else cells += '<div class="ksum empty"></div>';
       }
     }
     var pad = "";
     for (var d = 1; d <= 9; d++) pad += '<button type="button" data-act="kdigit" data-n="' + d + '">' + d + "</button>";
     pad += '<button type="button" data-act="kdigit" data-n="0">×</button>';
-    html(head("Какуро · " + (view.level + 1) + " / 15") + helpBtn("kakuro") + tools() +
+    html(head("Какуро · " + (view.level + 1) + " / 15") + ribbon("kakuro") + helpBtn("kakuro") + tools() +
       '<div class="card clues"><ol>' + lines + "</ol></div>" +
       '<p class="msg">' + esc(view.clue || "Цифры от 1 до 9, в одном ряду без повторов.") + "</p>" +
-      '<div class="grid kgrid" style="grid-template-columns:repeat(' + p.w + ',1fr);width:min(100%,300px)">' + cells + "</div>" +
+      '<div class="wood"><div class="grid kgrid" style="grid-template-columns:repeat(' + (p.w + 1) + ',1fr)">' + cells + "</div></div>" +
       '<div class="pad">' + pad + "</div>" +
       '<button class="btn gold" type="button" data-act="check">Проверить</button>');
   }
@@ -387,9 +550,14 @@
     }).join("");
     html(head((view.level + 1) + " из 15") + helpBtn("pattern") + tools() + body + '<p class="msg">' + esc(view.clue || "") + "</p>" + choices);
   }
+  function leafs() {
+    var s = "";
+    for (var i = 0; i < 14; i++) s += "<i></i>";
+    return s;
+  }
   function renderWin() {
     var best = state.best[bestKey()];
-    html(head("Верно") + '<div class="card"><h2>' + NAMES[view.id] + ", ступень " + (view.level + 1) + "</h2>" +
+    html(head("Верно") + '<div class="burst" aria-hidden="true">' + leafs() + '</div><div class="card win"><h2>' + NAMES[view.id] + ", ступень " + (view.level + 1) + "</h2>" +
       '<p class="why">' + esc(view.why || "Решение сходится.") + "</p>" +
       "<p>Время: " + fmt(view.spent || 0) + (best ? ". Лучшее: " + fmt(best) : "") + ".</p>" +
       '<p id="lg-reward">' + esc(view.reward || "") + "</p>" +
@@ -427,6 +595,19 @@
     if (name === "tutor-skip") { leaveTutor("skip"); return; }
     if (name === "tutor-next") { tutorNext(); return; }
     if (name === "tutor-cell") { tapTutor(node); return; }
+    if (name === "book") { view.book = !view.book; view.pick = null; render(); return; }
+    if (name === "slot") { openSlot(+node.getAttribute("data-c"), +node.getAttribute("data-h")); return; }
+    if (name === "pick-val") { chooseChip(+node.getAttribute("data-v")); return; }
+    if (name === "slot-no") { if (view.pick) { view.pick.noMode = !view.pick.noMode; render(); } return; }
+    if (name === "slot-clear") { if (view.pick) { clearSlot(view.pick.ci, view.pick.h); view.pick = null; } render(); return; }
+    if (name === "picker-close") { view.pick = null; render(); return; }
+    if (name === "clue-seen") {
+      var idx = node.getAttribute("data-n");
+      view.seen = view.seen || {};
+      view.seen[idx] = !view.seen[idx];
+      render();
+      return;
+    }
     if (name === "open") {
       var openId = node.getAttribute("data-id");
       if (openId === "logic" && gateLogic({ kind: "levels", id: openId })) return;
@@ -457,7 +638,7 @@
   function undo() {
     if (!view.undo || !view.undo.length) return;
     var prev = JSON.parse(view.undo.pop());
-    ["mark", "no", "grid", "pencil", "sel", "hidden"].forEach(function (k) { if (prev[k] != null) view[k] = prev[k]; });
+    ["mark", "no", "seen", "grid", "pencil", "sel", "hidden"].forEach(function (k) { if (prev[k] != null) view[k] = prev[k]; });
     render();
   }
   function tapLogic(node) {
@@ -480,7 +661,7 @@
     } else {
       view.grid[view.sel] = n;
       view.pencil[view.sel] = {};
-      if (n) moveSel();
+      if (n) { view.flash = view.sel; moveSel(); }
     }
     if (n && view.grid.every(function (v, i) { return view.given[i] || v; }) && view.grid.every(Boolean)) {
       var sol = DATA.sudoku[view.level].solution;
@@ -506,7 +687,7 @@
       for (var ci = 0; ci < p.cats.length; ci++) {
         for (var vi = 0; vi < p.cats[ci].values.length; vi++) {
           if (view.mark[ci][vi] !== p.solution[ci][vi]) {
-            view.clue = "Пока не сходится. Галочка не на том доме.";
+            view.clue = "Пока не сходится. Кто-то стоит не в том доме.";
             tone(false); render(); return;
           }
         }
@@ -531,7 +712,9 @@
       for (var ci = 0; ci < p.cats.length; ci++) for (var vi = 0; vi < p.n; vi++) {
         if (view.mark[ci][vi] !== p.solution[ci][vi]) {
           view.mark[ci][vi] = p.solution[ci][vi];
-          view.clue = "Одна галочка поставлена. Это бесплатно для счёта.";
+          var hh = view.mark[ci][vi];
+          for (var vv = 0; vv < view.mark[ci].length; vv++) if (vv !== vi && view.mark[ci][vv] === hh) view.mark[ci][vv] = -1;
+          view.clue = "Один слот заполнен. Это бесплатно для счёта.";
           tone(true); render(); return;
         }
       }
@@ -642,7 +825,7 @@
     view = {
       name: "tutor", id: "logic", tutor: true, step: 0, note: "", help: null,
       pending: pending || { kind: "levels", id: "logic" },
-      mark: grids.mark, no: grids.no
+      mark: grids.mark, no: grids.no, seen: {}, pick: null, book: false, undo: []
     };
     reveal();
   }
@@ -679,13 +862,9 @@
   function tutorSay(step) {
     if (!step) return TUTOR_INTRO;
     var base = TUTOR_SAY[DATA.tutorial.steps.indexOf(step)] || "";
-    if (step.kind === "no") {
-      if (cellReady(step)) return "Крестик стоит: Бориса в третьем доме точно нет. Нажмите «Дальше».";
-      if (view.mark[step.ci][step.vi] === step.h) return "Галочка появилась. Нажмите эту клетку ещё раз — она сменится на крестик «точно нет».";
-      return base;
+    if (cellReady(step)) {
+      return step.kind === "no" ? "Пометка «точно нет» стоит. Нажмите «Дальше»." : "Жилец на месте. Нажмите «Дальше».";
     }
-    if (cellReady(step)) return "Галочка на месте. Нажмите «Дальше».";
-    if (view.no[step.ci][step.vi][step.h]) return "Сейчас здесь крестик. Нажмите клетку ещё раз — она станет пустой, затем ещё раз появится галочка.";
     return base;
   }
   function tutorLeaveLabel() {
@@ -699,13 +878,14 @@
     var step = tutorAction();
     if (step && !cellReady(step)) {
       view.note = step.kind === "no"
-        ? "Поставьте крестик в подсвеченной клетке. Второе нажатие меняет галочку на крестик."
-        : "Сначала поставьте галочку в подсвеченной клетке.";
+        ? "Откройте подсвеченный слот, включите «Точно не здесь» и выберите фишку."
+        : "Откройте подсвеченный слот и выберите фишку.";
       tone(false);
       render();
       return;
     }
     view.note = "";
+    view.pick = null;
     view.step++;
     if (view.step > steps.length) tone(true);
     render();
@@ -735,8 +915,8 @@
     render();
   }
   function renderOffer() {
-    html('<h1>Как устроена таблица</h1><div class="gold"></div>' +
-      '<div class="card"><p>Три дома. В каждом своё имя и своё дело. За минуту можно разобрать короткий пример: куда ставить галочку и как отметить «точно нет».</p>' +
+    html('<h1>Как устроена улица</h1><div class="gold"></div>' +
+      '<div class="card"><p>Три дома. Под каждым — имя и дело. За минуту можно разобрать короткий пример: как поселить жильца и как отметить «точно не здесь».</p>' +
       '<button class="btn gold" type="button" data-act="tutor-start">Пройти обучение (1 минута)</button>' +
       '<button class="btn help-wide" type="button" data-act="tutor-skip">Пропустить</button>' +
       '<button class="btn" type="button" data-act="back">← Назад</button></div>');
@@ -748,37 +928,56 @@
     var step = tutorAction();
     var say = done ? TUTOR_DONE : tutorSay(step);
     var progress = done ? "Готово" : (view.step === 0 ? "Короткий пример" : "Шаг " + view.step + " из " + steps.length);
-    var cols = p.n;
-    var body = p.cats.map(function (cat, ci) {
-      var rows = cat.values.map(function (val, vi) {
-        var cells = "";
-        for (var h = 0; h < p.n; h++) {
-          var cls = "cell";
-          var aim = step && step.ci === ci && step.vi === vi && step.h === h;
-          if (view.mark[ci][vi] === h) cls += " yes";
-          else if (view.no[ci][vi][h]) cls += " no";
-          if (aim) cls += " aim";
-          cells += '<button class="' + cls + '" type="button" data-act="tutor-cell" data-c="' + ci + '" data-v="' + vi + '" data-h="' + h + '"' +
-            (aim ? ' aria-current="true"' : "") + ">" +
-            (view.mark[ci][vi] === h ? "✓" : view.no[ci][vi][h] ? "✗" : "") + "</button>";
-        }
-        return "<div>" + val + "</div>" + cells;
-      }).join("");
-      return '<div class="group"><h3>' + esc(cat.title) + '</h3><div class="grid logic-grid" style="grid-template-columns:92px repeat(' + cols + ',1fr)">' +
-        "<div></div>" + rangeLabels(p.n) + rows + "</div></div>";
-    }).join("");
-    var clues = p.clues.map(function (c, i) {
-      return "<li" + (step && step.clue === i ? ' class="on"' : "") + ">" + esc(c.text) + "</li>";
-    }).join("");
+    var aim = step && !done ? { ci: step.ci, h: step.h } : null;
     var ready = done || !step || cellReady(step);
     var label = done ? tutorLeaveLabel() : "Дальше";
     html('<div class="top"><button class="btn" type="button" data-act="back">← Назад</button><b>Обучение</b></div>' +
       '<p class="msg">' + progress + "</p>" +
-      '<div class="card clues"><ol>' + clues + "</ol></div>" +
+      '<p class="aim-line">' + esc(goalLine(p.cats)) + "</p>" +
+      streetHtml(p, aim) +
+      clueCards(p, step) +
       '<div class="step">' + esc(say) + "</div>" +
       (view.note ? '<p class="msg">' + esc(view.note) + "</p>" : "") +
       '<button class="btn ' + (ready ? "gold" : "help-wide") + '" type="button" data-act="tutor-next">' + label + "</button>" +
-      body);
+      pickerHtml(p));
+  }
+  function openSlot(ci, h) {
+    if (view.tutor) {
+      var step = tutorAction();
+      if (!step || step.ci !== ci || step.h !== h) {
+        view.note = "Сейчас нужен подсвеченный слот.";
+        tone(false);
+        render();
+        return;
+      }
+    }
+    view.pick = { ci: ci, h: h, noMode: !!(view.tutor && tutorAction() && tutorAction().kind === "no") };
+    view.note = "";
+    render();
+  }
+  function chooseChip(vi) {
+    if (!view.pick) return;
+    var pick = view.pick;
+    if (view.tutor) {
+      var step = tutorAction();
+      if (!step || step.vi !== vi || step.ci !== pick.ci || step.h !== pick.h) {
+        view.note = "Сейчас нужна другая фишка.";
+        tone(false);
+        render();
+        return;
+      }
+      if (step.kind === "no" && !pick.noMode) {
+        view.note = "Сначала нажмите «Точно не здесь».";
+        tone(false);
+        render();
+        return;
+      }
+    }
+    if (pick.noMode) forbidAt(pick.ci, vi, pick.h);
+    else placeAt(pick.ci, vi, pick.h);
+    if (!view.tutor || cellReady(tutorAction())) view.pick = null;
+    if (view.tutor && cellReady(tutorAction())) tone(true);
+    render();
   }
   function exampleHtml(kind) {
     if (kind === "sudoku") {
@@ -813,10 +1012,14 @@
   }
 
   function onShow(name) {
-    if (name !== "logic-intro" && name !== "logic" && name !== "logic-result") return;
+    if (name !== "logic-intro" && name !== "logic" && name !== "logic-result") {
+      document.body.classList.remove("lg-street", "lg-desk", "lg-play");
+      return;
+    }
     if (name === "logic-intro") {
       if (view.name === "win" && view.id) view = { name: "levels", id: view.id };
       else if (view.name === "tutor" && !tutorSeen()) view = { name: "tutor-offer", pending: view.pending || { kind: "levels", id: "logic" } };
+      else if (view.name === "logic" || view.name === "sudoku" || view.name === "kakuro" || view.name === "pattern") view = { name: "levels", id: view.id || "logic" };
       else if (view.name !== "levels" && view.name !== "tutor-offer") view = { name: "hub" };
     }
     render();

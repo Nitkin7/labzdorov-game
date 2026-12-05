@@ -96,6 +96,9 @@
 
   /* ---------- Навигация ---------- */
   var current = "home";
+  var stack = ["home"];
+  var skip = null;
+  var skipN = 0;
   function show(name) {
     var el = $("screen-" + name); if (!el) return;
     document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
@@ -120,11 +123,54 @@
     var overlap = bar.getBoundingClientRect().bottom - card.getBoundingClientRect().top;
     if (overlap > -6) card.style.marginTop = Math.ceil(overlap + 12) + "px";
   }
+  function remember() {
+    var top = stack[stack.length - 1];
+    return { s: top, d: stack.length - 1, stack: stack.slice() };
+  }
   function go(name, replace) {
-    var d = (history.state && history.state.d) || 0;
-    if (replace) history.replaceState({ s: name, d: d }, ""); else history.pushState({ s: name, d: name === "home" ? 0 : d + 1 }, "");
-    lastState = history.state;
-    show(name);
+    var res = (window.LZNav ? LZNav.apply(stack, { type: replace ? "replace" : "push", name: name }) : null);
+    if (!res) {
+      if (replace) history.replaceState({ s: name, d: 0 }, ""); else history.pushState({ s: name, d: 1 }, "");
+      lastState = history.state;
+      show(name);
+      return;
+    }
+    follow(res);
+  }
+  function ascend(name) {
+    if (!window.LZNav) { go(name, true); return; }
+    follow(LZNav.apply(stack, { type: "ascend", name: name }));
+  }
+  function up() {
+    if (!window.LZNav) { go("home", true); return; }
+    follow(LZNav.apply(stack, { type: "up" }));
+  }
+  function follow(res) {
+    stack = res.stack;
+    var move = res.move;
+    var name = move.name || stack[stack.length - 1];
+    if (move.type === "stay") { show(name); return; }
+    if (move.type === "push") {
+      history.pushState(remember(), "");
+      lastState = history.state;
+      show(name);
+      return;
+    }
+    if (move.type === "replace") {
+      history.replaceState(remember(), "");
+      lastState = history.state;
+      show(name);
+      return;
+    }
+    var from = current;
+    var steps = move.steps || 1;
+    history.go(-steps);
+    setTimeout(function () {
+      if (current !== from) return;
+      history.replaceState(remember(), "");
+      lastState = history.state;
+      show(name);
+    }, 400);
   }
   /* v14: системная кнопка «Назад» (Android в ВК/ОК): сначала закрывает открытое окно,
      потом шаг за шагом возвращает по экранам игры; с главной — выход из приложения. */
@@ -135,12 +181,36 @@
     if (window.LZLogic && LZLogic.closeSheet && LZLogic.closeSheet()) return true;
     return false;
   }
-  window.addEventListener("popstate", function (e) {
-    if (lastState && lastState.s && lastState.s !== "home" && overlayOpen()) {
-      history.pushState(lastState, ""); return;   // остаёмся на том же экране
+  function land(e, name) {
+    skip = null;
+    skipN = 0;
+    if (e.state && e.state.stack && e.state.stack.length) stack = e.state.stack.slice();
+    else {
+      var at = stack.lastIndexOf(name);
+      stack = at >= 0 ? stack.slice(0, at + 1) : [name];
     }
-    lastState = e.state;
-    show((e.state && e.state.s) || "home");
+    lastState = e.state || remember();
+    show(name);
+  }
+  window.addEventListener("popstate", function (e) {
+    if (!skip && lastState && lastState.s && lastState.s !== "home" && overlayOpen()) {
+      history.pushState(lastState, ""); return;
+    }
+    var name = (e.state && e.state.s) || "home";
+    if (skip) {
+      if (skip[name] || skipN > 20) { land(e, name); return; }
+      skipN++;
+      history.back();
+      return;
+    }
+    var hop = window.LZNav && LZNav.skipBack(current, name);
+    if (hop) {
+      skip = hop;
+      skipN = 0;
+      history.back();
+      return;
+    }
+    land(e, name);
   });
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]");
@@ -407,13 +477,13 @@
     else if (current === "quiz-intro") renderQuizIntro();
     else if (current === "tip") renderTip();
   }
-  window.LZ = { go: go, show: show, toast: toast, plural: plural, tone: tone, dayKey: dayKey, yesterdayKey: yesterdayKey,
+  window.LZ = { go: go, show: show, ascend: ascend, up: up, toast: toast, plural: plural, tone: tone, dayKey: dayKey, yesterdayKey: yesterdayKey,
     current: function () { return current; }, reloadProgress: reloadProgress };
   if (window.LZFarm) LZFarm.bind();
 
   /* ---------- Запуск ---------- */
   applyFont();
-  history.replaceState({ s: "home" }, "");
+  history.replaceState({ s: "home", d: 0, stack: ["home"] }, "");
   lastState = history.state;
   show("home");
   if (window.Platform) Platform.init();

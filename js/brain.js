@@ -182,8 +182,11 @@
 
   /* назад по истории; если не получилось (открыли по прямой ссылке) — на указанный экран */
   function back(fallback) {
+    var target = fallback || "brain";
+    if (target === "home" && L().up) { L().up(); return; }
+    if (L().ascend) { L().ascend(target); return; }
     var from = L().current(); history.back();
-    setTimeout(function () { if (L().current() === from) L().go(fallback || "brain", true); }, 350);
+    setTimeout(function () { if (L().current() === from) L().go(target, true); }, 350);
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-brain-back]");
