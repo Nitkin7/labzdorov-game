@@ -96,6 +96,16 @@ p{margin:.5em 0 .8em}
 .btn-primary:hover{background:var(--green-dark)}
 .btn-secondary{background:var(--gold);color:#1f2a10}
 .btn-secondary:hover{background:#b48a2e}
+.btn-community{color:#fff;font-size:18px;font-weight:800;white-space:nowrap;padding-left:16px;padding-right:16px}
+.btn-community .brand-mark{flex:none;display:block}
+.btn-ok{background:#EE8208}
+.btn-ok:hover{background:#d47307}
+.btn-ok:active{background:#c46806}
+.btn-ok .brand-mark{width:20px;height:30px}
+.btn-vk{background:#0077FF}
+.btn-vk:hover{background:#0066db}
+.btn-vk:active{background:#0058c2}
+.btn-vk .brand-mark{width:34px;height:22px}
 .btn-ghost{background:rgba(255,252,242,.9);color:var(--green-dark);border-color:var(--green-mid)}
 .btn-danger{background:#fff;color:var(--bad);border-color:var(--bad)}
 .row-buttons{display:flex;gap:12px}

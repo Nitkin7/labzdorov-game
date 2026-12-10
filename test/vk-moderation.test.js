@@ -294,6 +294,12 @@ function shareTests() {
   var src = fs.readFileSync(path.join(__dirname, "../js/platform.js"), "utf8");
   assert.ok(html.indexOf(">12+</p>") >= 0);
   assert.ok(!/href="https:\/\/(?:vk\.(?:ru|com)|ok\.ru)/.test(html));
+  assert.ok(html.indexOf('data-community="ok"') >= 0);
+  assert.ok(html.indexOf('data-community="vk"') >= 0);
+  assert.ok(html.indexOf("#EE8208") >= 0 || fs.readFileSync(path.join(__dirname, "../css/style.css"), "utf8").indexOf("#EE8208") >= 0);
+  assert.ok(fs.readFileSync(path.join(__dirname, "../css/style.css"), "utf8").indexOf("#0077FF") >= 0);
+  assert.ok(html.indexOf("Мы в Одноклассниках") >= 0);
+  assert.ok(html.indexOf("Мы ВКонтакте") >= 0);
   assert.ok(html.indexOf("if (embedded) return") >= 0);
   assert.ok(html.indexOf("?v=32") >= 0);
   assert.ok(sw.indexOf('lz-game-v32') >= 0);
