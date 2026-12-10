@@ -144,10 +144,11 @@ phone.engine.start().then(function (action) {
   process.exit(1);
 });
 
-function canvas2d() {
+function canvas2d(lines) {
   return {
     measureText: function (t) { return { width: String(t).length * 28 }; },
-    fillRect: function () {}, strokeRect: function () {}, fillText: function () {},
+    fillRect: function () {}, strokeRect: function () {},
+    fillText: function (t) { if (lines) lines.push(String(t)); },
     beginPath: function () {}, moveTo: function () {}, lineTo: function () {},
     bezierCurveTo: function () {}, arcTo: function () {}, closePath: function () {},
     fill: function () {}, stroke: function () {}, save: function () {}, restore: function () {},
@@ -156,9 +157,11 @@ function canvas2d() {
   };
 }
 function canvasEl() {
+  var lines = [];
+  var ctx = canvas2d(lines);
   return {
-    width: 0, height: 0,
-    getContext: function () { return canvas2d(); },
+    width: 0, height: 0, lines: lines,
+    getContext: function () { return ctx; },
     toDataURL: function (type) { return "data:" + (type || "image/png") + ";base64,QQ=="; }
   };
 }
@@ -193,9 +196,14 @@ function communityDom() {
       style: { setProperty: function (k, v) { attrs[k] = v; } },
       attrs: attrs
     },
+    canvases: [],
     querySelectorAll: function (sel) { return sel === "[data-community]" ? nodes.slice() : []; },
     createElement: function (tag) {
-      if (tag === "canvas") return canvasEl();
+      if (tag === "canvas") {
+        var el = canvasEl();
+        this.canvases.push(el);
+        return el;
+      }
       return { style: {}, value: "", setAttribute: function () {}, select: function () {} };
     },
     body: { appendChild: function () {}, removeChild: function () {} },
@@ -406,6 +414,14 @@ function shareTests() {
             assert.strictEqual(phone.document.documentElement.getAttribute("data-view"), "hidden");
             var card = phone.Platform.storyCard("Совет дня: мята и тёплый чай");
             assert.ok(card.indexOf("data:image/") === 0);
+            var drawn = phone.document.canvases[phone.document.canvases.length - 1].lines.join("\n");
+            assert.ok(drawn.indexOf("СОВЕТ ДНЯ") >= 0);
+            assert.ok(drawn.indexOf("Мята и тёплый чай") >= 0);
+            assert.ok(drawn.indexOf("Совет дня") < 0);
+            phone.Platform.storyCard("Совет дня от «Лаборатории здоровья»: пейте тёплую воду");
+            var drawnLong = phone.document.canvases[phone.document.canvases.length - 1].lines.join("\n");
+            assert.ok(drawnLong.indexOf("Пейте тёплую воду") >= 0);
+            assert.ok(drawnLong.indexOf("Совет дня") < 0);
           });
         });
       });

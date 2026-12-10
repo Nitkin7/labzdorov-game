@@ -283,6 +283,14 @@
     ctx.stroke();
     ctx.restore();
   }
+  /* Плашка уже говорит «Совет дня», поэтому тот же префикс из текста убираем. */
+  function cardAdvice(text) {
+    var body = scrub(text);
+    body = body.replace(/^Совет дня от «Лаборатории здоровья»:\s*/i, "");
+    body = body.replace(/^Совет дня:\s*/i, "");
+    if (!body) return "Полезное о здоровье каждый день";
+    return body.charAt(0).toUpperCase() + body.slice(1);
+  }
   /* Карточка совета 1080×1920: крем, зелёный, золото, Lora и Nunito.
      На самой картинке нет адресов площадок — только подпись «Лаборатория здоровья». */
   function drawCard(text) {
@@ -313,7 +321,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("СОВЕТ ДНЯ", 540, 292);
-    var body = scrub(text) || "Полезное о здоровье каждый день";
+    var body = cardAdvice(text);
     var size = 64;
     var lines = [];
     while (size >= 40) {
