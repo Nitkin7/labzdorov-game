@@ -561,7 +561,7 @@
       '<p class="why">' + esc(view.why || "Решение сходится.") + "</p>" +
       "<p>Время: " + fmt(view.spent || 0) + (best ? ". Лучшее: " + fmt(best) : "") + ".</p>" +
       '<p id="lg-reward">' + esc(view.reward || "") + "</p>" +
-      (view.wasDaily ? '<button class="btn gold" type="button" data-act="share">Поделиться задачей дня</button>' : "") +
+      shareButton() +
       '<button class="btn gold" type="button" data-act="next">Дальше</button></div>');
   }
 
@@ -791,10 +791,21 @@
     var d = new Date();
     return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
   }
+  function shareButton() {
+    if (!view.wasDaily || !window.Platform || !Platform.offerNow) return "";
+    var offer = Platform.offerNow();
+    if (!offer || offer.mode === "hidden") return "";
+    var label = offer.mode === "copy" ? "Скопировать задачу" : "Поделиться задачей дня";
+    return '<button class="btn gold" type="button" data-act="share">' + label + "</button>";
+  }
   function share() {
     var text = "Задача дня в «Лаборатории здоровья»: " + (NAMES[view.id] || "логическая задача") + ", ступень " + ((view.level || 0) + 1) + ".";
-    toast("Открываем окно, чтобы поделиться…");
-    if (!(window.Platform && Platform.share)) { toast("Не получилось поделиться. Попробуйте ещё раз."); return; }
+    var offer = (window.Platform && Platform.offerNow) ? Platform.offerNow() : { mode: "system" };
+    if (!offer || offer.mode === "hidden" || !(window.Platform && Platform.share)) {
+      toast("Здесь поделиться не получится.");
+      return;
+    }
+    toast(offer.mode === "copy" ? "Копируем текст…" : "Открываем окно, чтобы поделиться…");
     Platform.share(text).then(function (r) {
       if (r === "shared") toast("Готово. Можно отправить друзьям.");
       else if (r === "copied") toast("Скопировано");

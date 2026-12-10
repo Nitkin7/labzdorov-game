@@ -10,8 +10,8 @@
       var b = window.vkBridge;
       if (b && b.send) {
         b.send("VKWebAppInit").catch(function () {});
-        // iOS: свайп «назад» идёт по истории игры, а не закрывает приложение
-        if (/iphone|ipad|ios/i.test(new URLSearchParams(location.search).get("vk_platform") || navigator.userAgent))
+        /* Свайп «назад» по истории игры — только iOS, где метод есть в таблице поддержки. */
+        if (window.Platform && Platform.methodAllowed && Platform.methodAllowed("VKWebAppSetSwipeSettings"))
           b.send("VKWebAppSetSwipeSettings", { history: true }).catch(function () {});
       }
     } catch (e) {}

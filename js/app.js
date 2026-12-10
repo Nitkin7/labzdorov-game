@@ -66,8 +66,12 @@
 
   /* ---------- Звук (мягкий, по желанию) ---------- */
   var audioCtx = null;
+  window.__lzAudio = {
+    suspend: function () { try { if (audioCtx && audioCtx.suspend) audioCtx.suspend(); } catch (e) {} },
+    resume: function () { try { if (audioCtx && audioCtx.state === "suspended" && S.sound) audioCtx.resume(); } catch (e) {} }
+  };
   function tone(ok) {
-    if (!S.sound) return;
+    if (!S.sound || document.documentElement.getAttribute("data-view") === "hidden") return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -430,9 +434,27 @@
   }
 
   /* ---------- Поделиться ---------- */
+  function paintShare(btn, copyLabel, shareLabel) {
+    if (!btn || !window.Platform || !Platform.offer) return;
+    Platform.offer().then(function (offer) {
+      if (offer.mode === "hidden") { btn.hidden = true; return; }
+      btn.hidden = false;
+      btn.removeAttribute("hidden");
+      btn.textContent = offer.mode === "copy" ? copyLabel : shareLabel;
+    });
+  }
+  function paintShareButtons() {
+    paintShare($("btn-share-tip"), "Скопировать совет", "Поделиться советом");
+    paintShare($("btn-share-quiz"), "Скопировать результат", "Поделиться с друзьями");
+  }
   function share(text) {
-    toast("Открываем окно, чтобы поделиться…");
-    Platform.share(text).then(function (r) {
+    var pending = (window.Platform && Platform.offer) ? Platform.offer() : Promise.resolve({ mode: "system" });
+    pending.then(function (offer) {
+      if (!offer || offer.mode === "hidden") { toast("Здесь поделиться не получится."); return "hidden"; }
+      toast(offer.mode === "copy" ? "Копируем текст…" : "Открываем окно, чтобы поделиться…");
+      return Platform.share(text);
+    }).then(function (r) {
+      if (r === "hidden") return;
       if (r === "shared") toast("Готово. Можно отправить друзьям.");
       else if (r === "copied") toast("Скопировано");
       else if (r === "cancelled") toast("Окно закрыто. Поделиться можно позже.");
@@ -487,6 +509,7 @@
   lastState = history.state;
   show("home");
   if (window.Platform) Platform.init();
+  paintShareButtons();
   if (window.Platform && Platform.userInfo) Platform.userInfo().then(applyProfile, function () { applyProfile(null); });
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
