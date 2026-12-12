@@ -60,11 +60,15 @@ body:before{content:"";position:fixed;inset:-40px;z-index:-1;background:url(data
 @keyframes born{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.5)}100%{}}
 .tile.zap .im{animation:zap .38s forwards}
 @keyframes zap{50%{transform:scale(1.2);filter:drop-shadow(0 0 10px #fff) brightness(1.6)}100%{transform:scale(1.1);filter:drop-shadow(0 0 14px #FFD24A) brightness(1.7)}}
+.flash{position:absolute;inset:0;background:radial-gradient(circle,#fffbe0,#ffd24a 60%,rgba(255,180,40,.4));animation:flash .65s ease-out forwards;pointer-events:none}
+@keyframes flash{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
 .sweep{position:absolute;left:0;top:0;z-index:5;background-size:contain;background-repeat:no-repeat;background-position:center;pointer-events:none;filter:drop-shadow(0 0 8px #FFD24A)}
 .boom{position:absolute;z-index:5;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff6c4 0,#ffb62e 38%,rgba(255,120,20,.55) 62%,transparent 72%);animation:boom .5s ease-out forwards}
 @keyframes boom{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.15);opacity:0}}
 #board.shake{animation:shake .3s}
 @keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,2px)}}
+.fltotal{position:absolute;left:0;right:0;top:50%;margin-top:-.7em;z-index:9;text-align:center;pointer-events:none;font-family:'Lora',serif;font-weight:700;font-size:calc(var(--cell)*1.5);line-height:1.2;color:#FFD54A;text-shadow:-3px -3px 0 #3b2a0a,3px -3px 0 #3b2a0a,-3px 3px 0 #3b2a0a,3px 3px 0 #3b2a0a,0 4px 0 #3b2a0a,0 -4px 0 #3b2a0a,4px 0 0 #3b2a0a,-4px 0 0 #3b2a0a,0 6px 10px rgba(0,0,0,.5);animation:fltot 1.4s ease-out forwards}
+@keyframes fltot{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.15);opacity:1}35%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-30px) scale(1);opacity:0}}
 .fl{position:absolute;z-index:8;white-space:nowrap;width:var(--cell);height:var(--cell);display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:'Lora',serif;font-weight:700;line-height:1;color:#FFD54A;
  text-shadow:-2px -2px 0 #3b2a0a,2px -2px 0 #3b2a0a,-2px 2px 0 #3b2a0a,2px 2px 0 #3b2a0a,0 3px 0 #3b2a0a,0 -3px 0 #3b2a0a,3px 0 0 #3b2a0a,-3px 0 0 #3b2a0a;animation:flt 1s ease-out forwards}
 .fl.big{color:#FFF08A}
@@ -134,7 +138,7 @@ const SAY={broom:'Метёлка!',mortar:'Ступка!',feather:'Перо со
 const HINTS={
  broom:['Метёлка','Поменяйте метёлку с соседней склянкой, и она выметет весь ряд или столбец. Как она лежит, так и подметает.'],
  mortar:['Ступка','Поменяйте ступку с соседней склянкой, и она взорвёт все склянки вокруг: квадрат 3 на 3.'],
- feather:['Перо совы','Поменяйте перо с любой склянкой, и исчезнут все склянки такого же цвета!']};
+ feather:['Перо совы','Поменяйте перо с любой склянкой, и исчезнут все склянки такого же цвета! А перо с пером уберёт всё поле!']};
 const $=s=>document.querySelector(s);
 const boardEl=$('#board');
 let keepSay=false, grid=[], cell=48, busy=false, sel=null, moves, collected, score, uid=0, over=false, hintTimer=null, lowSaid=false;
@@ -188,6 +192,26 @@ function seedSpecials(){
   set(2,6,0);set(3,6,0);set(5,6,0);set(6,6,0);set(4,5,0);
   return g;
 }
+// тестовая расстановка для сочетаний особых склянок
+const COMBO_SPOTS={ff:[[0,1],[1,1]],fb:[[3,1],[4,1]],fm:[[0,4],[1,4]],bb:[[3,4],[4,4]],bm:[[0,6],[1,6]],mm:[[3,6],[4,6]]};
+function seedCombos(){
+  const g=[];for(let y=0;y<N;y++){g.push([]);for(let x=0;x<N;x++)g[y].push((x+2*y)%5);}
+  return g;
+}
+function placePair(kind){
+  // обычное поле + пара особых склянок рядом в середине
+  const put=(x,y,k)=>{ grid[y][x].el.remove(); const p=mkTile(0,k,k==='broom'?'h':null); grid[y][x]=p; p.el.style.transition='none'; place(p,x,y); p.el.style.transition=''; };
+  put(2,3,'feather'); put(3,3,kind);
+}
+function placeCombos(){
+  const put=(x,y,kind,dir)=>{ grid[y][x].el.remove(); const p=mkTile(0,kind,dir); grid[y][x]=p; p.el.style.transition='none'; place(p,x,y); p.el.style.transition=''; };
+  put(0,1,'feather'); put(1,1,'feather');
+  put(3,1,'feather'); put(4,1,'broom','h');
+  put(0,4,'feather'); put(1,4,'mortar');
+  put(3,4,'broom','h'); put(4,4,'broom','v');
+  put(0,6,'broom','v'); put(1,6,'mortar');
+  put(3,6,'mortar'); put(4,6,'mortar');
+}
 const okc=(g,x,y)=>g[y][x]&&g[y][x].type>=0;
 function findRuns(g){
   const runs=[];
@@ -237,17 +261,43 @@ function commonType(){
   const c={}; for(const r of grid)for(const p of r) if(p&&!p.special) c[p.type]=(c[p.type]||0)+1;
   const ks=Object.keys(c); if(!ks.length) return 0; ks.sort((a,b)=>c[b]-c[a]); return +ks[0];
 }
+function comboOf(s1,s2,at){
+  const set=[s1,s2].sort().join('+');
+  const c={x:at[0],y:at[1]};
+  if(set==='feather+feather') c.type='ff';
+  else if(set==='broom+feather') c.type='fb';
+  else if(set==='feather+mortar') c.type='fm';
+  else if(set==='broom+broom') c.type='bb';
+  else if(set==='broom+mortar') c.type='bm';
+  else c.type='mm';
+  return c;
+}
+function comboColor(){
+  let rose=false; const cnt={};
+  for(const r of grid)for(const p of r) if(p&&!p.special){ if(p.type===0) rose=true; cnt[p.type]=(cnt[p.type]||0)+1; }
+  if(rose) return 0;
+  const ks=Object.keys(cnt); if(!ks.length) return null;
+  ks.sort((a,b)=>cnt[b]-cnt[a]); return +ks[0];
+}
+function turnInto(x,y,kind,dir){
+  const old=grid[y][x]; if(old) old.el.remove();
+  const p=mkTile(0,kind,dir); p.el.classList.add('born'); grid[y][x]=p;
+  p.el.style.transition='none'; place(p,x,y); void p.el.offsetWidth; p.el.style.transition='';
+  setTimeout(()=>p.el.classList.remove('born'),500);
+}
 async function trySwap(a,b){
   if(busy||over) return; busy=true; keepSay=false; clearHint(); select(null);
   await swapAnim(a,b);
   const pa=grid[a[1]][a[0]], pb=grid[b[1]][b[0]]; // после обмена
-  const forced=[];
-  if(pa.special||pb.special){
+  const forced=[]; let combo=null;
+  if(pa.special&&pb.special){
+    combo=comboOf(pa.special,pb.special,b);
+  } else if(pa.special||pb.special){
     for(const [P,O] of [[a,b],[b,a]]){ const s=grid[P[1]][P[0]], o=grid[O[1]][O[0]];
-      if(s.special) forced.push({kind:s.special,x:P[0],y:P[1],dir:s.dir,target:s.special==='feather'?(o.special?commonType():o.type):null}); }
+      if(s.special) forced.push({kind:s.special,x:P[0],y:P[1],dir:s.dir,target:s.special==='feather'?o.type:null}); }
   } else if(!findRuns(grid).length){ await swapAnim(a,b); busy=false; return; }
   moves--; hud(); bump('#moves');
-  await resolve([a,b],forced);
+  await resolve([a,b],forced,combo);
   await showHints();
   if(collected>=GOAL){ over=true; await sleep(300); showWin(); return; }
   if(moves<=0){ over=true; await sleep(300); showLose(); return; }
@@ -288,12 +338,65 @@ function effectKeys(f){
   return out;
 }
 
-async function resolve(swapped,forced){
-  let combo=0, first=true;
+async function resolve(swapped,forced,combo){
+  let casc=0, first=true, comboSay=null, bigPop=false;
+  if(combo){
+    first=false; comboN=1; bigPop=true;
+    const key=(x,y)=>y*N+x;
+    const clear=new Set(), fired=[], firedKeys=new Set();
+    const fire=f=>{ const k=key(f.x,f.y); if(firedKeys.has(k))return; firedKeys.add(k); clear.add(k);
+      const ks=effectKeys(f); f.keys=ks; fired.push(f); ks.forEach(q=>clear.add(q)); };
+    if(combo.type==='ff'){
+      comboSay='Большая уборка!';
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++) if(grid[y][x]) clear.add(key(x,y));
+      flashBoard();
+    } else if(combo.type==='fb'||combo.type==='fm'){
+      const toMortar=combo.type==='fm';
+      comboSay=toMortar?'Ступки повсюду!':'Метёлки повсюду!';
+      const col=comboColor(); const spots=[];
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=grid[y][x]; if(p&&!p.special&&p.type===col) spots.push([x,y]);}
+      // сами две особые склянки тоже сгорают
+      spots.forEach(([x,y],i)=>{const wasRose=grid[y][x].type===0; turnInto(x,y,toMortar?'mortar':'broom',(i+(x+y))%2?'h':'v'); if(wasRose) grid[y][x].fromRose=true;});
+      spots.forEach(([x,y])=>{const p=grid[y][x]; if(p) p.el.classList.add('zap');});
+      await sleep(650);
+      // исходные перо и особая склянка
+      swapped.forEach(([x,y])=>{const p=grid[y][x]; if(p&&p.special){clear.add(key(x,y)); firedKeys.add(key(x,y));}});
+      spots.forEach(([x,y])=>{const p=grid[y][x]; if(p&&p.special) fire({kind:p.special,x,y,dir:p.dir,target:null});});
+      for(let again=true;again;){ again=false; for(const kk of [...clear]){ if(firedKeys.has(kk))continue; const x=kk%N,y=Math.floor(kk/N),p=grid[y][x];
+        if(p&&p.special){ fire({kind:p.special,x,y,dir:p.dir,target:null}); again=true; } } }
+    } else {
+      const cx=combo.x, cy=combo.y, k=key;
+      const rows=new Set(), cols=new Set();
+      if(combo.type==='bb'){ comboSay='Крест!'; rows.add(cy); cols.add(cx); }
+      else if(combo.type==='bm'){ comboSay='Большой крест!'; for(let d=-1;d<=1;d++){ if(cy+d>=0&&cy+d<N) rows.add(cy+d); if(cx+d>=0&&cx+d<N) cols.add(cx+d);} }
+      for(const y of rows){ for(let x=0;x<N;x++) clear.add(k(x,y)); sweep({x:cx,y,dir:'h'}); }
+      for(const x of cols){ for(let y=0;y<N;y++) clear.add(k(x,y)); sweep({x,y:cy,dir:'v'}); }
+      if(combo.type==='mm'){ comboSay='Большой взрыв!';
+        for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,y=cy+dy; if(x>=0&&y>=0&&x<N&&y<N) clear.add(k(x,y));}
+        boom({x:cx,y:cy},5); }
+      clear.add(k(cx,cy));
+      // особые, попавшие под удар, срабатывают
+      for(let again=true;again;){ again=false; for(const kk of [...clear]){ if(firedKeys.has(kk))continue; const x=kk%N,y=Math.floor(kk/N),p=grid[y][x];
+        if(p&&p.special){ fire({kind:p.special,x,y,dir:p.dir,target:null}); again=true; } } }
+    }
+    for(const f of fired){ if(f.kind==='broom') sweep(f); else if(f.kind==='mortar') boom(f);
+      else f.keys.forEach(q=>{const p=grid[Math.floor(q/N)][q%N]; if(p) p.el.classList.add('zap');}); }
+    if(fired.length||combo.type!=='ff') await sleep(320);
+    let gain=0; const pops=[];
+    for(const kk of clear){ const x=kk%N,y=Math.floor(kk/N),p=grid[y][x]; if(!p)continue;
+      const val=combo.type==='ff'?100:(firedKeys.has(kk)?50:30); gain+=val; pops.push([x,y,val,true]); }
+    showPops(pops,gain,combo.type==='ff');
+    for(const kk of clear){ const p=grid[Math.floor(kk/N)][kk%N]; if(p) p.el.classList.add('pop'); }
+    say(comboSay); keepSay=true;
+    await sleep(combo.type==='ff'?420:280);
+    for(const kk of clear){ const x=kk%N,y=Math.floor(kk/N),p=grid[y][x]; if(!p)continue; if((!p.special&&p.type===0)||p.fromRose) collected++; p.el.remove(); grid[y][x]=null; }
+    score+=gain; hud(); bump('#goal'); bump('#score');
+    await gravity();
+  }
   while(true){
     const runs=findRuns(grid), frc=first?forced:[], sw=first?swapped:[]; first=false;
     if(!runs.length&&!frc.length) break;
-    combo++;
+    casc++;
     const key=(x,y)=>y*N+x;
     const matched=new Set(); runs.forEach(r=>r.cells.forEach(([x,y])=>matched.add(key(x,y))));
     const made=[]; for(const g of groupRuns(runs)){ const c=decide(g,sw); if(c) made.push(c); }
@@ -311,12 +414,13 @@ async function resolve(swapped,forced){
       else f.keys.forEach(q=>{const p=grid[Math.floor(q/N)][q%N]; if(p) p.el.classList.add('zap');}); }
     if(fired.length) await sleep(fired.some(f=>f.kind==='feather')?380:300);
     // очки над сгоревшими клетками
-    let gain=0;
+    let gain=0; const pops=[];
     for(const k of clear){ const x=k%N,y=Math.floor(k/N),p=grid[y][x]; if(!p)continue;
-      const val=firedKeys.has(k)?50:(matched.has(k)?10*combo:20*combo); gain+=val; floatScore(x,y,val,firedKeys.has(k)||!matched.has(k)||combo>1); }
+      const val=firedKeys.has(k)?50:(matched.has(k)?10*casc:20*casc); gain+=val; pops.push([x,y,val,firedKeys.has(k)||!matched.has(k)||casc>1]); }
+    showPops(pops,gain,false);
     for(const k of clear){ const p=grid[Math.floor(k/N)][k%N]; if(p) p.el.classList.add('pop'); }
     if(born.length){ say(SAY[born[born.length-1].kind]); keepSay=true; }
-    else if(!keepSay&&(combo>=2||fired.length)) say(['Отлично!','Здорово!','Великолепно!'][Math.min(combo,3)-1]||'Отлично!');
+    else if(!keepSay&&(casc>=2||fired.length)) say(['Отлично!','Здорово!','Великолепно!'][Math.min(casc,3)-1]||'Отлично!');
     await sleep(260);
     for(const k of clear){ const x=k%N,y=Math.floor(k/N),p=grid[y][x]; if(!p)continue; if(!p.special&&p.type===0) collected++; p.el.remove(); grid[y][x]=null; }
     for(const c of born){ const old=grid[c.y][c.x]; if(old) old.el.remove(); const p=mkTile(0,c.kind,c.dir); p.el.classList.add('born'); grid[c.y][c.x]=p; p.el.style.transition='none'; place(p,c.x,c.y); void p.el.offsetWidth; p.el.style.transition='';
@@ -326,9 +430,17 @@ async function resolve(swapped,forced){
     await gravity();
   }
 }
+function showPops(pops,total,force){
+  if(force||pops.length>12){ floatTotal(total); return; }
+  for(const [x,y,val,big] of pops) floatScore(x,y,val,big);
+}
+function floatTotal(total){
+  const e=document.createElement('div'); e.className='fltotal'; e.textContent='+'+total;
+  $('#fx').appendChild(e); setTimeout(()=>e.remove(),1500);
+}
 function floatScore(x,y,val,big){
   const e=document.createElement('div'); e.className='fl'+(big?' big':'');
-  e.textContent='+'+val; const fs=cell*(val>=100?.64:val>=40?.56:val>=20?.46:.42);
+  e.textContent='+'+val; const fs=cell*(val>=100?.44:val>=40?.56:val>=20?.46:.42);
   e.style.fontSize=fs+'px'; e.style.left=x*cell+'px'; e.style.top=y*cell+'px';
   $('#fx').appendChild(e); setTimeout(()=>e.remove(),1100);
 }
@@ -345,9 +457,12 @@ function sweep(f){
   else b.style.cssText='top:0;height:100%;left:'+(f.x*cell+cell*.2)+'px;width:'+cell*.6+'px';
   boardEl.appendChild(b); setTimeout(()=>b.remove(),500);
 }
-function boom(f){
-  const b=document.createElement('div'); b.className='boom'; const sz=cell*3;
-  b.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+((f.x-1)*cell)+'px;top:'+((f.y-1)*cell)+'px';
+function flashBoard(){
+  const f=document.createElement('div'); f.className='flash'; $('#fx').appendChild(f); setTimeout(()=>f.remove(),700);
+}
+function boom(f,span){
+  const b=document.createElement('div'); b.className='boom'; span=span||3; const sz=cell*span, off=(span-1)/2;
+  b.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+((f.x-off)*cell)+'px;top:'+((f.y-off)*cell)+'px';
   boardEl.appendChild(b); setTimeout(()=>b.remove(),600);
   boardEl.classList.remove('shake'); void boardEl.offsetWidth; boardEl.classList.add('shake');
 }
@@ -438,7 +553,9 @@ function start(){
   $('#ov').classList.remove('on'); $('#ov').innerHTML='';
   moves=MOVES; collected=0; score=0; over=false; busy=false; sel=null; lowSaid=false; clearHint(); pendingHints=[];
   const q=new URLSearchParams(location.search).get('debug');
-  hud(); build(q==='specials'?seedSpecials():null); say('Собери '+GOAL+' склянок шиповника!');
+  hud(); build(q==='specials'?seedSpecials():q==='combos'?seedCombos():null);
+  if(q==='combos') placeCombos();
+  if(q==='fb'||q==='fm') placePair(q==='fb'?'broom':'mortar'); say('Собери '+GOAL+' склянок шиповника!');
   if(q==='win'){ moves=9; collected=GOAL; score=420; hud(); over=true; showWin(); }
   if(q==='lose'){ moves=0; collected=7; over=true; hud(); showLose(); }
 }
