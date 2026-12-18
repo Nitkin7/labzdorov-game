@@ -64,7 +64,7 @@ p{margin:.5em 0 .8em}
 
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 20px;margin:14px 0;border:1px solid rgba(196,154,60,.25);backdrop-filter:blur(3px)}
 
-.pill{display:inline-block;background:var(--green-dark);color:#fbf6e9;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;padding:6px 16px;border-radius:999px}
+.pill{display:inline-block;background:var(--bg-green-dark,#1f3d20);color:#fbf6e9;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;padding:6px 16px;border-radius:999px}
 
 /* Статистика */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
@@ -79,7 +79,7 @@ p{margin:.5em 0 .8em}
 
 /* Меню */
 .menu{display:grid;gap:14px;margin:14px 0}
-.menu-card{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:10px;border:2px solid transparent;border-radius:var(--radius);background:var(--green-dark);color:#fbf6e9;text-align:left;cursor:pointer;box-shadow:var(--shadow);font:inherit}
+.menu-card{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:10px;border:2px solid transparent;border-radius:var(--radius);background:var(--bg-green-dark,#1f3d20);color:#fbf6e9;text-align:left;cursor:pointer;box-shadow:var(--shadow);font:inherit}
 .menu-card .menu-img{background-position:center;background-size:cover;background-repeat:no-repeat;display:block;width:118px;height:80px;object-fit:cover;border-radius:14px;flex:none}
 .menu-text{display:flex;flex-direction:column}
 .menu-title{font-family:var(--head);font-size:1.2rem;font-weight:700;line-height:1.2}
@@ -94,7 +94,7 @@ p{margin:.5em 0 .8em}
 .btn:active{transform:scale(.98)}
 .btn-big{width:100%;margin-top:12px;font-size:1.05rem}
 .btn-primary{background:var(--green);color:#fff}
-.btn-primary:hover{background:var(--green-dark)}
+.btn-primary:hover{background:var(--bg-green-dark,#1f3d20)}
 .btn-secondary{background:var(--gold);color:#1f2a10}
 .btn-secondary:hover{background:#b48a2e}
 .btn-community{color:#fff;font-size:18px;font-weight:800;white-space:nowrap;padding-left:16px;padding-right:16px}
@@ -165,9 +165,9 @@ p{margin:.5em 0 .8em}
 
 .doctor-note{font-size:.9rem;color:#5c4a22;background:rgba(244,236,214,.9);border-left:4px solid var(--gold);border-radius:10px;padding:10px 14px;margin:16px 0;text-align:left}
 
-.signature{text-align:center;margin:22px auto 6px;display:table;font-family:var(--head);font-weight:700;color:#fbf6e9;background:var(--green-dark);padding:8px 26px;border-radius:999px;font-size:.95rem}
+.signature{text-align:center;margin:22px auto 6px;display:table;font-family:var(--head);font-weight:700;color:#fbf6e9;background:var(--bg-green-dark,#1f3d20);padding:8px 26px;border-radius:999px;font-size:.95rem}
 
-.toast{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));width:fit-content;max-width:92vw;margin-inline:auto;background:var(--green-dark);color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;font-size:18px;line-height:1.25;box-shadow:var(--shadow);text-align:center;z-index:20;pointer-events:none}
+.toast{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));width:fit-content;max-width:92vw;margin-inline:auto;background:var(--bg-green-dark,#1f3d20);color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;font-size:18px;line-height:1.25;box-shadow:var(--shadow);text-align:center;z-index:20;pointer-events:none}
 .modal{position:fixed;inset:0;background:rgba(20,30,15,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
 .modal[hidden],.toast[hidden],.feedback[hidden]{display:none}
 .modal-box{max-width:460px;width:100%}
@@ -203,7 +203,7 @@ p{margin:.5em 0 .8em}
 .splash-leaf-l{left:-28px;top:88px;width:140px}
 .splash-leaf-r{right:-36px;bottom:140px;width:160px}
 .splash-logo{
-  width:148px;height:148px;border-radius:50%;overflow:hidden;background:var(--green-dark);
+  width:148px;height:148px;border-radius:50%;overflow:hidden;background:var(--bg-green-dark,#1f3d20);
   box-shadow:var(--shadow), 0 0 0 4px rgba(196,154,60,.35);flex:none;
 }
 .splash-logo img{width:100%;height:100%;display:block}
@@ -294,3 +294,144 @@ html[data-scheme="dark"] .splash-tag{color:#e7d7a4}
 .user-meta{font-size:.88rem;font-weight:700;color:var(--gold-dark);margin:4px 0 0}
 .profile-stats{margin-top:4px}
 .profile-card .progress{margin-top:10px}
+
+/* ---------- Тёмная тема ВК/ОК (v34): тёмно-зелёный и тёмно-золотой текст становятся светлыми.
+   Фоны, залитые тёмно-зелёным, закреплены через --bg-green-dark и не меняются. */
+html[data-scheme="dark"]{
+  --green-dark:#dcecc9;
+  --gold-dark:#e9c766;
+  --bad:#f0a585;
+}
+
+/* Светлые плашки и кнопки (их фон задан светлым цветом) в тёмной теме остаются как в светлой:
+   внутри них возвращается светлая палитра, текст остаётся тёмным. */
+html[data-scheme="dark"] .btn-ghost,
+html[data-scheme="dark"] .btn-danger,
+html[data-scheme="dark"] .btn-back,
+html[data-scheme="dark"] .counter,
+html[data-scheme="dark"] .feedback.ok,
+html[data-scheme="dark"] .feedback.bad,
+html[data-scheme="dark"] .herb-btn.done,
+html[data-scheme="dark"] .herb-btn.wrong,
+html[data-scheme="dark"] .seg-btn,
+html[data-scheme="dark"] .doctor-note,
+html[data-scheme="dark"] .br-farm,
+html[data-scheme="dark"] .sch-ranks li.on,
+html[data-scheme="dark"] .sch-cell,
+html[data-scheme="dark"] .sch-cell.wrong,
+html[data-scheme="dark"] .wd-round,
+html[data-scheme="dark"] .wd-round.done,
+html[data-scheme="dark"] .wd-word,
+html[data-scheme="dark"] .wd-tile,
+html[data-scheme="dark"] .wd-hint,
+html[data-scheme="dark"] .wd-found li,
+html[data-scheme="dark"] .mj-tile,
+html[data-scheme="dark"] .mj-tile.is-locked,
+html[data-scheme="dark"] .mj-tile.is-hint,
+html[data-scheme="dark"] .farm-nav button.on,
+html[data-scheme="dark"] .tut,
+html[data-scheme="dark"] .bed,
+html[data-scheme="dark"] .bed.watered,
+html[data-scheme="dark"] .bed.buy,
+html[data-scheme="dark"] .water-chip,
+html[data-scheme="dark"] .notice,
+html[data-scheme="dark"] .btn-water,
+html[data-scheme="dark"] .slot,
+html[data-scheme="dark"] .recipe.can,
+html[data-scheme="dark"] .store-item,
+html[data-scheme="dark"] .order.can,
+html[data-scheme="dark"] .sheet-x,
+html[data-scheme="dark"] .topnav,
+html[data-scheme="dark"] .topnav .btn-back,
+html[data-scheme="dark"] .area-tab,
+html[data-scheme="dark"] .ev-banner,
+html[data-scheme="dark"] .ev-banner.on,
+html[data-scheme="dark"] .goals .goal,
+html[data-scheme="dark"] .goal-ic,
+html[data-scheme="dark"] .tree-bed,
+html[data-scheme="dark"] .tree-bed.empty,
+html[data-scheme="dark"] .tree-bed.buy,
+html[data-scheme="dark"] .hive-card,
+html[data-scheme="dark"] .seg-b,
+html[data-scheme="dark"] .jar,
+html[data-scheme="dark"] .spot,
+html[data-scheme="dark"] .row-item.new,
+html[data-scheme="dark"] .sea-tag,
+html[data-scheme="dark"] .crate,
+html[data-scheme="dark"] .crate.ok,
+html[data-scheme="dark"] .set,
+html[data-scheme="dark"] .set.full,
+html[data-scheme="dark"] .set.got,
+html[data-scheme="dark"] .medal-tile,
+html[data-scheme="dark"] .medal-tile.on,
+html[data-scheme="dark"] .alb,
+html[data-scheme="dark"] .sc-winter,
+html[data-scheme="dark"] .sc-label,
+html[data-scheme="dark"] .sc-lock,
+html[data-scheme="dark"] .sc-lock.can,
+html[data-scheme="dark"] .sc-tag,
+html[data-scheme="dark"] .sc-bed .bed-bar,
+html[data-scheme="dark"] .sc-bed .water-chip,
+html[data-scheme="dark"] .scene .bed.sc-bed.buy,
+html[data-scheme="dark"] .sc-slot.buy,
+html[data-scheme="dark"] .sc-deco.ghost .sc-label,
+html[data-scheme="dark"] .sc-holi,
+html[data-scheme="dark"] .sc-say,
+html[data-scheme="dark"] .sc-bit,
+html[data-scheme="dark"] .fact,
+html[data-scheme="dark"] .text-in,
+html[data-scheme="dark"] .sc-heart,
+html[data-scheme="dark"] .yard-nav button,
+html[data-scheme="dark"] .yard-alb,
+html[data-scheme="dark"] .yard-alb.on,
+html[data-scheme="dark"] .lg .btn,
+html[data-scheme="dark"] .lg .game,
+html[data-scheme="dark"] .lg .daily,
+html[data-scheme="dark"] .lg .lv,
+html[data-scheme="dark"] .lg .lv.done,
+html[data-scheme="dark"] .lg .cell,
+html[data-scheme="dark"] .lg .kcell,
+html[data-scheme="dark"] .lg .cell.yes,
+html[data-scheme="dark"] .lg .cell.no,
+html[data-scheme="dark"] .lg .cell.bad,
+html[data-scheme="dark"] .lg .choice,
+html[data-scheme="dark"] .lg .figbox,
+html[data-scheme="dark"] .lg .why,
+html[data-scheme="dark"] .lg .clues li.on,
+html[data-scheme="dark"] .lg .ex-row span,
+html[data-scheme="dark"] .lg .ex-kak span,
+html[data-scheme="dark"] .lg .ex-row .gap,
+html[data-scheme="dark"] .lg .game-ic,
+html[data-scheme="dark"] .lg .meter,
+html[data-scheme="dark"] body.lg-street .lg,
+html[data-scheme="dark"] body.lg-desk .lg .msg,
+html[data-scheme="dark"] body.lg-desk .lg .help-link,
+html[data-scheme="dark"] body.lg-desk .lg .card,
+html[data-scheme="dark"] .lg .sudo .cell,
+html[data-scheme="dark"] .lg .sudo .cell.shade,
+html[data-scheme="dark"] .lg .sudo .cell.peer,
+html[data-scheme="dark"] .lg .sudo .cell.same,
+html[data-scheme="dark"] .lg .sudo .cell.on,
+html[data-scheme="dark"] .lg .sudo .cell.bad,
+html[data-scheme="dark"] .lg .kgrid .cell,
+html[data-scheme="dark"] .lg .kgrid .cell.on,
+html[data-scheme="dark"] .lg .slot,
+html[data-scheme="dark"] .lg .clue-card,
+html[data-scheme="dark"] .lg .clue-card.seen,
+html[data-scheme="dark"] .lg .clue-card.on,
+html[data-scheme="dark"] .lg .clue-card.bad,
+html[data-scheme="dark"] .lg .picker .sheet-card,
+html[data-scheme="dark"] .lg .pick-list .choice.on,
+html[data-scheme="dark"] .lg .ribbon i.on{
+  --cream:#fbf6e9;--cream-2:#f4ecd6;--card:rgba(255,252,242,.94);--green-light:#e4eed6;
+  --green-dark:#1f3d20;--gold-dark:#8a6a1f;--text:#2b2a24;--muted:#5b5a50;--bad:#9a3b1e;
+}
+:where(html[data-scheme="dark"] .btn-ghost, html[data-scheme="dark"] .btn-danger, html[data-scheme="dark"] .btn-back, html[data-scheme="dark"] .counter, html[data-scheme="dark"] .feedback.ok, html[data-scheme="dark"] .feedback.bad, html[data-scheme="dark"] .herb-btn.done, html[data-scheme="dark"] .herb-btn.wrong, html[data-scheme="dark"] .seg-btn, html[data-scheme="dark"] .doctor-note, html[data-scheme="dark"] .br-farm, html[data-scheme="dark"] .sch-ranks li.on, html[data-scheme="dark"] .sch-cell, html[data-scheme="dark"] .sch-cell.wrong, html[data-scheme="dark"] .wd-round, html[data-scheme="dark"] .wd-round.done, html[data-scheme="dark"] .wd-word, html[data-scheme="dark"] .wd-tile, html[data-scheme="dark"] .wd-hint, html[data-scheme="dark"] .wd-found li, html[data-scheme="dark"] .mj-tile, html[data-scheme="dark"] .mj-tile.is-locked, html[data-scheme="dark"] .mj-tile.is-hint, html[data-scheme="dark"] .farm-nav button.on, html[data-scheme="dark"] .tut, html[data-scheme="dark"] .bed, html[data-scheme="dark"] .bed.watered, html[data-scheme="dark"] .bed.buy, html[data-scheme="dark"] .water-chip, html[data-scheme="dark"] .notice, html[data-scheme="dark"] .btn-water, html[data-scheme="dark"] .slot, html[data-scheme="dark"] .recipe.can, html[data-scheme="dark"] .store-item, html[data-scheme="dark"] .order.can, html[data-scheme="dark"] .sheet-x, html[data-scheme="dark"] .topnav, html[data-scheme="dark"] .topnav .btn-back, html[data-scheme="dark"] .area-tab, html[data-scheme="dark"] .ev-banner, html[data-scheme="dark"] .ev-banner.on, html[data-scheme="dark"] .goals .goal, html[data-scheme="dark"] .goal-ic, html[data-scheme="dark"] .tree-bed, html[data-scheme="dark"] .tree-bed.empty, html[data-scheme="dark"] .tree-bed.buy, html[data-scheme="dark"] .hive-card, html[data-scheme="dark"] .seg-b, html[data-scheme="dark"] .jar, html[data-scheme="dark"] .spot, html[data-scheme="dark"] .row-item.new, html[data-scheme="dark"] .sea-tag, html[data-scheme="dark"] .crate, html[data-scheme="dark"] .crate.ok, html[data-scheme="dark"] .set, html[data-scheme="dark"] .set.full, html[data-scheme="dark"] .set.got, html[data-scheme="dark"] .medal-tile, html[data-scheme="dark"] .medal-tile.on, html[data-scheme="dark"] .alb, html[data-scheme="dark"] .sc-winter, html[data-scheme="dark"] .sc-label, html[data-scheme="dark"] .sc-lock, html[data-scheme="dark"] .sc-lock.can, html[data-scheme="dark"] .sc-tag, html[data-scheme="dark"] .sc-bed .bed-bar, html[data-scheme="dark"] .sc-bed .water-chip, html[data-scheme="dark"] .scene .bed.sc-bed.buy, html[data-scheme="dark"] .sc-slot.buy, html[data-scheme="dark"] .sc-deco.ghost .sc-label, html[data-scheme="dark"] .sc-holi, html[data-scheme="dark"] .sc-say, html[data-scheme="dark"] .sc-bit, html[data-scheme="dark"] .fact, html[data-scheme="dark"] .text-in, html[data-scheme="dark"] .sc-heart, html[data-scheme="dark"] .yard-nav button, html[data-scheme="dark"] .yard-alb, html[data-scheme="dark"] .yard-alb.on, html[data-scheme="dark"] .lg .btn, html[data-scheme="dark"] .lg .game, html[data-scheme="dark"] .lg .daily, html[data-scheme="dark"] .lg .lv, html[data-scheme="dark"] .lg .lv.done, html[data-scheme="dark"] .lg .cell, html[data-scheme="dark"] .lg .kcell, html[data-scheme="dark"] .lg .cell.yes, html[data-scheme="dark"] .lg .cell.no, html[data-scheme="dark"] .lg .cell.bad, html[data-scheme="dark"] .lg .choice, html[data-scheme="dark"] .lg .figbox, html[data-scheme="dark"] .lg .why, html[data-scheme="dark"] .lg .clues li.on, html[data-scheme="dark"] .lg .ex-row span, html[data-scheme="dark"] .lg .ex-kak span, html[data-scheme="dark"] .lg .ex-row .gap, html[data-scheme="dark"] .lg .game-ic, html[data-scheme="dark"] .lg .meter, html[data-scheme="dark"] body.lg-street .lg, html[data-scheme="dark"] body.lg-desk .lg .msg, html[data-scheme="dark"] body.lg-desk .lg .help-link, html[data-scheme="dark"] body.lg-desk .lg .card, html[data-scheme="dark"] .lg .sudo .cell, html[data-scheme="dark"] .lg .sudo .cell.shade, html[data-scheme="dark"] .lg .sudo .cell.peer, html[data-scheme="dark"] .lg .sudo .cell.same, html[data-scheme="dark"] .lg .sudo .cell.on, html[data-scheme="dark"] .lg .sudo .cell.bad, html[data-scheme="dark"] .lg .kgrid .cell, html[data-scheme="dark"] .lg .kgrid .cell.on, html[data-scheme="dark"] .lg .slot, html[data-scheme="dark"] .lg .clue-card, html[data-scheme="dark"] .lg .clue-card.seen, html[data-scheme="dark"] .lg .clue-card.on, html[data-scheme="dark"] .lg .clue-card.bad, html[data-scheme="dark"] .lg .picker .sheet-card, html[data-scheme="dark"] .lg .pick-list .choice.on, html[data-scheme="dark"] .lg .ribbon i.on){color:var(--text)}
+/* а тёмные состояния внутри светлых элементов снова получают светлый текст */
+html[data-scheme="dark"] .area-tab.on{--green-dark:#dcecc9;--gold-dark:#e9c766;--text:#f6f0df;--muted:#d2c7ae;--green-light:#2c4028}
+/* v34: точечные правки тёмной темы */
+html[data-scheme="dark"] .wd-found li.wd-none{color:#d2c7ae}
+html[data-scheme="dark"] .mj-note{color:#dcecc9}
+html[data-scheme="dark"] .lg .note{color:#4a493f}
+html[data-scheme="dark"] .bg{background:linear-gradient(180deg,rgba(18,28,17,.78) 0%,rgba(18,28,17,.9) 45%,rgba(18,28,17,.97) 100%),var(--bg-img-v) center top/cover no-repeat,#121c11}
+@media (min-width:700px){html[data-scheme="dark"] .bg{background:linear-gradient(180deg,rgba(18,28,17,.75) 0%,rgba(18,28,17,.9) 60%,rgba(18,28,17,.97) 100%),var(--bg-img) center top/cover no-repeat,#121c11}}

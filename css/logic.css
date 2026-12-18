@@ -55,7 +55,7 @@ body.lg-play .signature{display:none}
 .lg .kcell.block {border-style:dashed; color:transparent}
 .lg .notes {display:block; font-size:9px; line-height:1.05; font-weight:700; letter-spacing:.02em}
 .lg .pad {display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px}
-.lg .pad button {min-width:48px; min-height:52px; border-radius:12px; border:0; background:var(--green-dark); color:#fbf6e9; font-weight:800; font-size:1.15rem}
+.lg .pad button {min-width:48px; min-height:52px; border-radius:12px; border:0; background:var(--bg-green-dark,#1f3d20); color:#fbf6e9; font-weight:800; font-size:1.15rem}
 .lg .msg {min-height:1.3em; text-align:center; font-weight:800; color:var(--gold-dark)}
 .lg .choice {
   min-height:58px; width:100%; margin:6px 0; border-radius:14px; border:2px solid var(--green);
@@ -63,7 +63,7 @@ body.lg-play .signature{display:none}
 }
 .lg .choice:disabled {opacity:.35}
 .lg .chips {display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0}
-.lg .chip {min-width:48px; min-height:48px; padding:6px 8px; border-radius:12px; background:var(--green-dark); color:#fbf6e9; display:flex; align-items:center; justify-content:center; font-weight:800}
+.lg .chip {min-width:48px; min-height:48px; padding:6px 8px; border-radius:12px; background:var(--bg-green-dark,#1f3d20); color:#fbf6e9; display:flex; align-items:center; justify-content:center; font-weight:800}
 .lg .matrix {display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px auto; width:min(100%,280px)}
 .lg .figbox {min-height:72px; border-radius:12px; border:1px solid rgba(196,154,60,.5); background:#fff; display:flex; align-items:center; justify-content:center; gap:3px}
 .lg .fig {display:inline-block}
@@ -72,11 +72,11 @@ body.lg-play .signature{display:none}
 .lg .fig.треугольник {width:0!important; height:0!important; border-left:8px solid transparent; border-right:8px solid transparent; border-bottom:14px solid var(--green); background:transparent!important}
 .lg .fig.зелёный {background:var(--green)}
 .lg .fig.золотой {background:var(--gold)}
-.lg .fig.тёмный {background:var(--green-dark)}
+.lg .fig.тёмный {background:var(--bg-green-dark,#1f3d20)}
 .lg .why {background:#f4ecd6; border-left:4px solid var(--gold); border-radius:10px; padding:8px 10px}
 .lg .toast {
   position:fixed; left:0; right:0; bottom:max(12px,env(safe-area-inset-bottom)); width:fit-content; max-width:92vw;
-  margin-inline:auto; background:var(--green-dark); color:#fff; font-size:18px; font-weight:700;
+  margin-inline:auto; background:var(--bg-green-dark,#1f3d20); color:#fff; font-size:18px; font-weight:700;
   padding:8px 14px; border-radius:999px; pointer-events:none; text-align:center
 }
 .lg .toast[hidden] {display:none}
