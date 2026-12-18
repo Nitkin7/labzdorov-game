@@ -199,3 +199,11 @@ body.mj-play #screen-mahjong.active{display:flex;flex-direction:column;flex:1 1 
 .mj-msg{margin:.6em 0 .2em}
 @keyframes mj-hint{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.mj-tile.is-hint{animation:none}}
+
+/* карточки игр — тёмно-зелёные со светлым текстом, как кнопки на главном экране:
+   названия читаются, даже если браузер перекрашивает кнопки в тёмный цвет */
+.br-game{background:#1f3d20;background-color:#1f3d20;color:#fbf6e9}
+button.br-game:hover{background:#2a4f2b;border-color:var(--gold)}
+.br-gt b{color:#fbf6e9}
+.br-gt>span:not(.br-soon){color:#e7dcb6}
+.br-go{color:#e9c766}

@@ -1,6 +1,6 @@
 /* Лаборатория здоровья — сервис-воркер: работа без интернета */
-var CACHE = "lz-game-v32";
-var V = "?v=32";
+var CACHE = "lz-game-v33";
+var V = "?v=33";
 var ASSETS = [
   "./",
   "./index.html",
