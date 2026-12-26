@@ -158,6 +158,12 @@
     return count;
   }
 
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (var d = 2; d * d <= n; d++) if (n % d === 0) return false;
+    return true;
+  }
+
   function nextSeries(seq, rule) {
     var i, n = seq.length, last = seq[n - 1];
     if (rule.t === "add") return last + rule.k;
@@ -171,6 +177,18 @@
     if (rule.t === "square") return (n + 1) * (n + 1);
     if (rule.t === "div") return last / rule.k;
     if (rule.t === "second") return seq[n - 2] + rule.k;
+    if (rule.t === "muladd") return last * rule.a + rule.b;
+    if (rule.t === "weave") {
+      var prevSame = seq[n - 2];
+      return prevSame + (n % 2 === 0 ? rule.even : rule.odd);
+    }
+    if (rule.t === "altmul") return ((n - 1) % 2 === 0) ? last + rule.add : last * rule.mul;
+    if (rule.t === "altdiv") return ((n - 1) % 2 === 0) ? last / rule.div : last + rule.add;
+    if (rule.t === "prime") {
+      var cand = last + 1;
+      while (!isPrime(cand)) cand++;
+      return cand;
+    }
     return null;
   }
 
@@ -178,7 +196,12 @@
     workplace: { "врач": "больница", "учитель": "школа", "пилот": "аэродром", "судья": "суд", "библиотекарь": "библиотека", "капитан": "корабль" },
     tool: { "писатель": "перо", "маляр": "кисть", "плотник": "рубанок", "скрипач": "смычок", "фотограф": "камера", "кузнец": "молот" },
     leader: { "оркестр": "дирижёр", "суд": "судья", "корабль": "капитан", "кафедра": "профессор", "редакция": "редактор", "экспедиция": "геолог" },
-    make: { "пекарь": "хлеб", "гончар": "кувшин", "ткач": "полотно", "стекольщик": "витраж", "переплётчик": "книга", "ювелир": "перстень" }
+    make: { "пекарь": "хлеб", "гончар": "кувшин", "ткач": "полотно", "стекольщик": "витраж", "переплётчик": "книга", "ювелир": "перстень" },
+    part: { "колесо": "телега", "страница": "книга" },
+    material: { "шина": "резина", "свеча": "воск" },
+    young: { "корова": "телёнок", "лошадь": "жеребёнок" },
+    action: { "нож": "резать", "кисть": "рисовать" },
+    unit: { "час": "минута", "метр": "сантиметр" }
   };
 
   function patternMatches(puzzle) {
@@ -208,6 +231,18 @@
       var i = order.indexOf(c[7].s);
       return { s: order[(i + 1) % 3], f: c[6].f, n: c[6].n };
     }
+    if (puzzle.rule === "latin") {
+      var shapes = ["круг", "квадрат", "треугольник"];
+      var colors = ["зелёный", "золотой", "тёмный"];
+      var usedS = {}, usedF = {};
+      [6, 7].forEach(function (k) { usedS[c[k].s] = 1; });
+      [2, 5].forEach(function (k) { usedF[c[k].f] = 1; });
+      var s = shapes.filter(function (x) { return !usedS[x]; })[0];
+      var f = colors.filter(function (x) { return !usedF[x]; })[0];
+      return { s: s, f: f, n: 1 };
+    }
+    if (puzzle.rule === "mirror") return { s: c[6].s, f: c[6].f, n: c[6].n };
+    if (puzzle.rule === "sum-sides") return { s: c[6].s, f: c[6].f, n: c[7].n - c[6].n };
     return null;
   }
 

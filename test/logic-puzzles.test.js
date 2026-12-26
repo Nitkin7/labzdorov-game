@@ -7,7 +7,7 @@ var phrases = require("../js/logic-phrases.js");
 assert.strictEqual(data.sudoku.length, 15);
 assert.strictEqual(data.logic.length, 15);
 assert.strictEqual(data.kakuro.length, 15);
-assert.strictEqual(data.pattern.length, 15);
+assert.strictEqual(data.pattern.length, 30);
 
 function regionDup(cells, label) {
   var seen = {};
