@@ -291,8 +291,164 @@
     if (!body) return "Полезное о здоровье каждый день";
     return body.charAt(0).toUpperCase() + body.slice(1);
   }
-  /* Карточка совета 1080×1920: крем, зелёный, золото, Lora и Nunito.
+  /* Карточка истории 1080×1920, фон «Летняя усадьба»:
+     акварельный пейзаж сверху, ромашки и травы снизу, текст на бумаге.
+     Плашка зависит от содержания: совет дня, задача дня или результат.
      На самой картинке нет адресов площадок — только подпись «Лаборатория здоровья». */
+  var gardenImg = null;
+  var gardenWaiters = [];
+  function gardenImageReady() {
+    return !!(gardenImg && gardenImg.complete && gardenImg.naturalWidth);
+  }
+  function loadGardenImage() {
+    if (gardenImg || typeof Image !== "function") return;
+    gardenImg = new Image();
+    gardenImg.onload = function () {
+      var waiters = gardenWaiters.splice(0);
+      waiters.forEach(function (fn) { fn(); });
+    };
+    gardenImg.onerror = function () {
+      var waiters = gardenWaiters.splice(0);
+      waiters.forEach(function (fn) { fn(); });
+    };
+    gardenImg.src = "assets/logic/street_bg.webp";
+  }
+  function whenGardenImage() {
+    loadGardenImage();
+    if (gardenImageReady() || !gardenImg) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin() { if (!done) { done = true; resolve(); } }
+      gardenWaiters.push(fin);
+      setTimeout(fin, 2500);
+    });
+  }
+  loadGardenImage();
+
+  function gardenRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function gardenWrap(ctx, text, max) {
+    var words = String(text || "").split(/[ \\t\\n\\r\\f]+/).filter(Boolean);
+    var lines = [], line = "";
+    words.forEach(function (word) {
+      var next = line ? line + " " + word : word;
+      if (line && ctx.measureText(next).width > max) { lines.push(line); line = word; }
+      else line = next;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function gardenLeaf(ctx, x, y, len, ang, color) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(len * 0.25, -len * 0.34, len * 0.75, -len * 0.30, len, 0);
+    ctx.bezierCurveTo(len * 0.75, len * 0.30, len * 0.25, len * 0.34, 0, 0);
+    ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(len * 0.08, 0); ctx.quadraticCurveTo(len * 0.5, -len * 0.03, len * 0.9, 0);
+    ctx.strokeStyle = "rgba(255,250,230,0.45)"; ctx.lineWidth = Math.max(1.5, len * 0.025); ctx.stroke();
+    ctx.restore();
+  }
+  function gardenPaperNoise(ctx) {
+    var R = gardenRng(3);
+    ctx.save();
+    for (var i = 0; i < 2600; i++) {
+      ctx.globalAlpha = 0.06 * (0.3 + R() * 0.7);
+      ctx.fillStyle = R() < 0.5 ? "#6b5a3a" : "#ffffff";
+      ctx.fillRect(R() * 1080, R() * 1920, 1 + R() * 2, 1 + R() * 2);
+    }
+    ctx.restore();
+  }
+  function gardenTracked(ctx, label, cx, cy, gap) {
+    var chars = label.split(""), total = 0;
+    chars.forEach(function (c) { total += ctx.measureText(c).width + gap; });
+    total -= gap;
+    var x = cx - total / 2, prev = ctx.textAlign;
+    ctx.textAlign = "left";
+    chars.forEach(function (c) { ctx.fillText(c, x, cy); x += ctx.measureText(c).width + gap; });
+    ctx.textAlign = prev;
+    return total;
+  }
+  function cardKind(text) {
+    var t = scrub(text);
+    if (/^Задача дня/i.test(t)) return "task";
+    if (/^Мой результат/i.test(t)) return "result";
+    return "tip";
+  }
+  var GARDEN_BADGE = { tip: "СОВЕТ ДНЯ", task: "ЗАДАЧА ДНЯ", result: "МОЙ РЕЗУЛЬТАТ" };
+  function cardBody(text, kind) {
+    var body = scrub(text);
+    if (kind === "tip") {
+      body = body.replace(/^Совет дня от «Лаборатории здоровья»:\s*/i, "").replace(/^Совет дня:\s*/i, "");
+      if (!body) return "Полезное о здоровье каждый день";
+    } else if (kind === "task") {
+      body = body.replace(/^Задача дня в «Лаборатории здоровья»:\s*/i, "").replace(/^Задача дня:\s*/i, "");
+    } else if (kind === "result") {
+      body = body.replace(/^Мой результат в игре\s*/i, "В игре ").replace(/\s*от «Лаборатории здоровья»/i, "");
+    }
+    body = body.replace(/(ступень) (\d+)/gi, "$1\u00a0$2").replace(/(\d+) из (\d+)/gi, "$1\u00a0из\u00a0$2");
+    return body.charAt(0).toUpperCase() + body.slice(1);
+  }
+  function bgGarden(ctx) {
+    var W = 1080, H = 1920;
+    ctx.fillStyle = "#f7f0de"; ctx.fillRect(0, 0, W, H);
+    var img = gardenImg;
+    if (img && img.complete && img.naturalWidth) {
+      var s = W / img.naturalWidth;
+      var srcY = 230, srcH = 560;
+      ctx.drawImage(img, 0, srcY, img.naturalWidth, srcH, 0, 0, W, srcH * s);
+      var fadeTop = srcH * s - 150;
+      var f = ctx.createLinearGradient(0, fadeTop, 0, srcH * s);
+      f.addColorStop(0, "rgba(247,240,222,0)"); f.addColorStop(1, "rgba(247,240,222,1)");
+      ctx.fillStyle = f; ctx.fillRect(0, fadeTop, W, 160);
+      var bH = 220;
+      ctx.drawImage(img, 0, img.naturalHeight - bH, img.naturalWidth, bH, 0, H - bH * s, W, bH * s);
+      var bt = H - bH * s;
+      var f2 = ctx.createLinearGradient(0, bt, 0, bt + 120);
+      f2.addColorStop(0, "rgba(247,240,222,1)"); f2.addColorStop(1, "rgba(247,240,222,0)");
+      ctx.fillStyle = f2; ctx.fillRect(0, bt, W, 130);
+    }
+    gardenPaperNoise(ctx);
+  }
+  function drawGardenText(ctx, kind, body) {
+    var label = GARDEN_BADGE[kind];
+    var badgeY = 760, top = 860, bottom = 1340, maxW = 820, reserve = 70;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#1f3d20";
+    ctx.font = "800 52px Nunito, Segoe UI, sans-serif";
+    var tw = gardenTracked(ctx, label, 540, badgeY, 12);
+    ctx.strokeStyle = "#b8862f"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(540 - tw / 2, badgeY + 54); ctx.lineTo(540 + tw / 2, badgeY + 54); ctx.stroke();
+
+    var size = kind === "task" ? 92 : 74, lines = [], lh;
+    while (true) {
+      ctx.font = "600 " + size + "px Lora, Georgia, serif";
+      lines = gardenWrap(ctx, body, maxW);
+      lh = Math.round(size * 1.3);
+      if (lines.length * lh <= bottom - top - reserve || size <= 42) break;
+      size -= 2;
+    }
+    var block = lines.length * lh;
+    var area = bottom - top - reserve;
+    var y = top + Math.max(0, (area - block) / 2);
+    ctx.fillStyle = "#1f3d20"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    lines.forEach(function (line) {
+      ctx.fillText(line, 540, y); y += lh;
+    });
+    var oy = y + 56;
+    ctx.strokeStyle = "#c49a3c"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(360, oy); ctx.lineTo(500, oy); ctx.moveTo(580, oy); ctx.lineTo(720, oy); ctx.stroke();
+    gardenLeaf(ctx, 540, oy, 34, Math.PI, "#4f7d2e");
+    gardenLeaf(ctx, 540, oy, 34, 0, "#4f7d2e");
+    ctx.beginPath(); ctx.arc(540, oy, 7, 0, Math.PI * 2); ctx.fillStyle = "#c49a3c"; ctx.fill();
+
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#8a6a1f"; ctx.font = "700 48px Nunito, Segoe UI, sans-serif";
+    ctx.fillText("Лаборатория здоровья", 540, 1420);
+    ctx.fillStyle = "#4f4e45"; ctx.font = "600 30px Nunito, Segoe UI, sans-serif";
+    ctx.fillText("Перед применением посоветуйтесь с врачом.", 540, 1486);
+  }
   function drawCard(text) {
     var canvas = document.createElement("canvas");
     if (!canvas || typeof canvas.getContext !== "function") return "";
@@ -300,57 +456,10 @@
     if (!ctx || typeof ctx.measureText !== "function") return "";
     canvas.width = 1080;
     canvas.height = 1920;
-    var g = ctx.createLinearGradient(0, 0, 0, 1920);
-    g.addColorStop(0, "#fbf6e9");
-    g.addColorStop(1, "#efe4c8");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 1080, 1920);
-    ctx.strokeStyle = "#c49a3c";
-    ctx.lineWidth = 18;
-    ctx.strokeRect(48, 48, 984, 1824);
-    ctx.strokeStyle = "#1f3d20";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(78, 78, 924, 1764);
-    leaf(ctx, 180, 150, 2.2, false);
-    leaf(ctx, 900, 150, 2.2, true);
-    ctx.fillStyle = "#1f3d20";
-    roundRect(ctx, 330, 250, 420, 84, 42);
-    ctx.fill();
-    ctx.fillStyle = "#fbf6e9";
-    ctx.font = "700 36px Nunito, Segoe UI, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("СОВЕТ ДНЯ", 540, 292);
-    var body = cardAdvice(text);
-    var size = 64;
-    var lines = [];
-    while (size >= 40) {
-      ctx.font = "600 " + size + "px Lora, Georgia, serif";
-      lines = wrapLines(ctx, body, 820);
-      if (lines.length * (size + 18) <= 980) break;
-      size -= 4;
-    }
-    ctx.fillStyle = "#1f3d20";
-    ctx.textBaseline = "top";
-    var block = lines.length * (size + 18);
-    var y = 460 + Math.max(0, (980 - block) / 2);
-    lines.forEach(function (line) {
-      ctx.fillText(line, 540, y);
-      y += size + 18;
-    });
-    ctx.strokeStyle = "#c49a3c";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(390, 1560);
-    ctx.lineTo(690, 1560);
-    ctx.stroke();
-    ctx.fillStyle = "#8a6a1f";
-    ctx.font = "700 42px Nunito, Segoe UI, sans-serif";
-    ctx.textBaseline = "middle";
-    ctx.fillText("Лаборатория здоровья", 540, 1640);
-    ctx.fillStyle = "#5b5a50";
-    ctx.font = "600 28px Nunito, Segoe UI, sans-serif";
-    ctx.fillText("Перед применением посоветуйтесь с врачом.", 540, 1720);
+    loadGardenImage();
+    bgGarden(ctx);
+    var kind = cardKind(text);
+    drawGardenText(ctx, kind, cardBody(text, kind));
     try { return canvas.toDataURL("image/jpeg", 0.92); }
     catch (e) { return ""; }
   }
@@ -411,7 +520,7 @@
     return Promise.resolve();
   }
   function publishStory(text) {
-    return fontsReady().then(function () {
+    return Promise.all([fontsReady(), whenGardenImage()]).then(function () {
       var card = drawCard(text);
       if (!card || card.indexOf("data:image/") !== 0) return "failed";
       var payload = storyPayload(card, true);

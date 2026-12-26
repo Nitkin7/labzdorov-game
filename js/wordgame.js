@@ -214,8 +214,9 @@
     var hl = $("wd-hints"); if (hl) {
       var open = s.hw.filter(function (w) { return s.f.indexOf(w) < 0; });
       hl.innerHTML = open.map(function (w) {
+        var n = hintOpen(s, w), mask = hintMask(w, n);
         return '<p class="wd-hint">Подсказка: слово на «<b>' + w.charAt(0).toUpperCase() + "</b>», " + w.length + " " + plural(w.length, "буква", "буквы", "букв") +
-          ' <span class="wd-hint-mask" aria-hidden="true">' + w.charAt(0).toUpperCase() + new Array(w.length).join(" _") + "</span></p>";
+          ' <span class="wd-hint-mask" aria-label="Открытые буквы: ' + esc(mask) + '">' + esc(mask) + "</span></p>";
       }).join("");
     }
     var ul = $("wd-found"); if (ul) {
@@ -276,16 +277,43 @@
       else if (s.f.length === r.total) L().toast("Все слова раунда найдены — великолепно!");
     }
   }
+  /* Сколько букв открыто у слова из подсказки. Старые сохранения хранят в s.hw только слова —
+     у них открыта одна, первая буква. Счётчики лежат отдельно в s.hn = { слово: число букв }. */
+  function hintOpen(s, w) {
+    var n = s.hn && typeof s.hn === "object" ? s.hn[w] : 0;
+    n = (typeof n === "number" && isFinite(n)) ? Math.floor(n) : 1;
+    if (n < 1) n = 1;
+    return Math.min(n, w.length);
+  }
+  function hintMask(w, n) {
+    var out = [];
+    for (var i = 0; i < w.length; i++) out.push(i < n ? w.charAt(i).toUpperCase() : "_");
+    return out.join(" ");
+  }
+  function ordinal(n) { return n === 2 ? "вторая" : n === 3 ? "третья" : n === 4 ? "четвёртая" : n === 5 ? "пятая" : n + "-я"; }
   function hint() {
     if (!G) return;
     var s = G.s, r = G.r;
     if (s.h >= HINTS) { msg("Подсказки для этого раунда закончились", "warn"); return; }
-    var open = s.hw.filter(function (w) { return s.f.indexOf(w) < 0; });
-    if (open.length) { msg("Сначала попробуйте отгадать слово из подсказки ниже", "warn"); return; }
+    /* последнее открытое подсказкой слово, которое ещё не найдено и в котором ещё есть закрытые буквы */
+    var cur = null;
+    for (var j = s.hw.length - 1; j >= 0; j--) {
+      var hw = s.hw[j];
+      if (typeof hw !== "string" || s.f.indexOf(hw) >= 0) continue;
+      if (hintOpen(s, hw) < hw.length) { cur = hw; break; }
+    }
+    if (cur) {
+      if (!s.hn || typeof s.hn !== "object" || Array.isArray(s.hn)) s.hn = {};
+      var n = hintOpen(s, cur) + 1;
+      s.hn[cur] = n; s.h++; save(); updateHud();
+      msg("Открыта " + ordinal(n) + " буква: " + hintMask(cur, n), "ok");
+      return;
+    }
     var w = null;
     for (var i = 0; i < r.list.length; i++) if (s.f.indexOf(r.list[i]) < 0 && s.hw.indexOf(r.list[i]) < 0) { w = r.list[i]; break; }
-    if (!w) { msg("Все слова уже найдены!", "ok"); return; }
-    s.h++; s.hw.push(w); save(); updateHud();
+    if (!w) { msg(s.hw.length ? "Все оставшиеся слова уже открыты в подсказках" : "Все слова уже найдены!", "ok"); return; }
+    if (!s.hn || typeof s.hn !== "object" || Array.isArray(s.hn)) s.hn = {};
+    s.h++; s.hw.push(w); s.hn[w] = 1; save(); updateHud();
     msg("Подсказка: слово на «" + w.charAt(0).toUpperCase() + "», " + w.length + " " + plural(w.length, "буква", "буквы", "букв"), "ok");
   }
   function reshuffle() {
@@ -305,7 +333,7 @@
       setTimeout(function () { if (b.isConnected) { b.classList.remove("confirm"); b.textContent = "Начать это слово заново"; } }, 5000);
       return;
     }
-    G.s.f = []; G.s.hw = []; G.s.h = 0; G.s.done = 0; G.s.rec = 0; G.s.ms = 0; save();
+    G.s.f = []; G.s.hw = []; G.s.hn = {}; G.s.h = 0; G.s.done = 0; G.s.rec = 0; G.s.ms = 0; save();
     start(G.r.w);
   }
 

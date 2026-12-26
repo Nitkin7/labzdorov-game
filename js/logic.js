@@ -205,9 +205,12 @@
     document.body.classList.toggle("lg-desk", !!desk);
     document.body.classList.toggle("lg-street", !!street);
   }
+  function levelCount(id) {
+    return (DATA[id] && DATA[id].length) || 15;
+  }
   function ribbon(id) {
     var bits = "";
-    for (var i = 0; i < 15; i++) {
+    for (var i = 0; i < levelCount(id); i++) {
       var cls = (state.done[id] && state.done[id][i] ? " on" : "") + (view.id === id && view.level === i ? " here" : "");
       bits += '<i class="' + cls + '"></i>';
     }
@@ -255,10 +258,11 @@
     return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="24" r="6" fill="#2e5b2b"/><rect x="24" y="18" width="12" height="12" rx="2" fill="#c49a3c"/></svg>';
   }
   function card(id, text) {
+    var total = levelCount(id);
     var n = state.done[id].filter(Boolean).length;
-    var pct = Math.round(n / 15 * 100);
+    var pct = Math.round(n / total * 100);
     return '<article class="game"><div class="game-top"><span class="game-ic">' + typeIcon(id) + '</span><div><b>' + NAMES[id] + "</b><span>" + text +
-      '</span></div></div><div class="meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div><em>Пройдено ' + n + " из 15</em>" +
+      '</span></div></div><div class="meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div><em>Пройдено ' + n + " из " + total + "</em>" +
       '<button class="btn play" type="button" data-act="open" data-id="' + id + '">Играть</button>' + helpBtn(id) + "</article>";
   }
   function helpBtn(id) {
@@ -269,7 +273,8 @@
     var next = 0;
     var done = 0;
     var found = false;
-    for (var i = 0; i < 15; i++) {
+    var total = levelCount(view.id);
+    for (var i = 0; i < total; i++) {
       var best = state.best[view.id + ":" + i];
       var solved = !!state.done[view.id][i];
       if (solved) done++;
@@ -280,8 +285,8 @@
     }
     html(head(NAMES[view.id]) + ribbon(view.id) +
       '<div class="play-row"><button class="btn play" type="button" data-act="level" data-n="' + next + '">Играть</button>' + helpBtn(view.id) + "</div>" +
-      '<div class="meter" aria-hidden="true"><i style="width:' + Math.round(done / 15 * 100) + '%"></i></div>' +
-      '<p class="note">Ступень ' + (next + 1) + " из 15. Время можно скрыть — лучшее всё равно запомнится.</p><div class=\"levels\">" + buttons + "</div>");
+      '<div class="meter" aria-hidden="true"><i style="width:' + Math.round(done / total * 100) + '%"></i></div>' +
+      '<p class="note">Ступень ' + (next + 1) + " из " + total + ". Время можно скрыть — лучшее всё равно запомнится.</p><div class=\"levels\">" + buttons + "</div>");
   }
 
   function start(id, level) {
@@ -548,7 +553,7 @@
       var label = p.kind === "matrix" ? fig(c) : esc(c);
       return '<button class="choice" type="button" data-act="pick" data-n="' + i + '">' + label + "</button>";
     }).join("");
-    html(head((view.level + 1) + " из 15") + helpBtn("pattern") + tools() + body + '<p class="msg">' + esc(view.clue || "") + "</p>" + choices);
+    html(head((view.level + 1) + " из " + levelCount("pattern")) + helpBtn("pattern") + tools() + body + '<p class="msg">' + esc(view.clue || "") + "</p>" + choices);
   }
   function leafs() {
     var s = "";
@@ -629,7 +634,7 @@
     if (name === "check") return check();
     if (name === "pick") return pick(+node.getAttribute("data-n"));
     if (name === "next") {
-      if (view.level < 14) start(view.id, view.level + 1);
+      if (view.level < levelCount(view.id) - 1) start(view.id, view.level + 1);
       else { var id = view.id; view = { name: "levels", id: id }; if (L()) L().go("logic-intro"); else render(); }
       return;
     }
@@ -1051,7 +1056,8 @@
       var n = 0;
       ["logic", "sudoku", "kakuro", "pattern"].forEach(function (id) { n += (state.done[id] || []).filter(Boolean).length; });
       var farm = window.LZFarm && LZFarm.brainStatus ? LZFarm.brainStatus("logic") : "";
-      return "Пройдено " + n + " из 60" + (farm ? ". " + farm : "");
+      var all = levelCount("logic") + levelCount("sudoku") + levelCount("kakuro") + levelCount("pattern");
+      return "Пройдено " + n + " из " + all + (farm ? ". " + farm : "");
     },
     title: function () { return null; },
     onShow: onShow
