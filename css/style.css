@@ -435,3 +435,11 @@ html[data-scheme="dark"] .mj-note{color:#dcecc9}
 html[data-scheme="dark"] .lg .note{color:#4a493f}
 html[data-scheme="dark"] .bg{background:linear-gradient(180deg,rgba(18,28,17,.78) 0%,rgba(18,28,17,.9) 45%,rgba(18,28,17,.97) 100%),var(--bg-img-v) center top/cover no-repeat,#121c11}
 @media (min-width:700px){html[data-scheme="dark"] .bg{background:linear-gradient(180deg,rgba(18,28,17,.75) 0%,rgba(18,28,17,.9) 60%,rgba(18,28,17,.97) 100%),var(--bg-img) center top/cover no-repeat,#121c11}}
+
+/* Главное меню: встроенная игра «Аптекарский сад» */
+.menu-card.sad-menu-card{background:linear-gradient(135deg,#2e5b2b,#1f3d20);min-height:112px}
+.menu-card .sad-thumb{display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#fffdf0 0%,#fbf6e9 55%,#e3e8c4 100%);position:relative}
+.menu-card .sad-thumb::before{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:#c8d9a6;border-radius:50% 50% 0 0/100% 100% 0 0}
+.menu-card .sad-thumb{height:100px}
+.menu-card .sad-thumb img{position:relative;display:block;width:100%;height:100%;object-fit:contain;padding:3px 0 2px;box-sizing:border-box;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))}
+.sad-menu-card .menu-title{color:#fff8e1}

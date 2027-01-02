@@ -1,6 +1,6 @@
 /* Лаборатория здоровья — сервис-воркер: работа без интернета */
-var CACHE = "lz-game-v35";
-var V = "?v=35";
+var CACHE = "lz-game-v36";
+var V = "?v=36";
 var ASSETS = [
   "./",
   "./index.html",
@@ -43,6 +43,8 @@ var ASSETS = [
   "./js/cloud-sync.js" + V,
   "./js/vk-init.js" + V,
   "./js/vendor/vk-bridge.min.js" + V,
+  "./sad/",
+  "./sad/index.html",
   "./img/people/nina.svg",
   "./img/people/ivan.svg",
   "./img/people/valentina.svg",
@@ -72,6 +74,8 @@ var ASSETS = [
 ];
 // Сезонные фоны усадьбы, деревья и украшения, остальные рисунки растений кэшируются при первом показе (см. «Статика: сначала кэш»).
 
+function isSadPath(p) { return /\/sad\/(index\.html)?$/.test(p); }
+
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });
@@ -92,9 +96,15 @@ self.addEventListener("fetch", function (e) {
   // Страница: сначала сеть (свежая версия), при офлайне — кэш
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(function (res) {
-      var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put("./index.html", copy); });
+      var copy = res.clone();
+      // Встроенный «Аптекарский сад» (sad/) кэшируется отдельно, чтобы не подменять главную страницу.
+      var key = isSadPath(url.pathname) ? "./sad/index.html" : "./index.html";
+      caches.open(CACHE).then(function (c) { c.put(key, copy); });
       return res;
-    }).catch(function () { return caches.match("./index.html"); }));
+    }).catch(function () {
+      if (isSadPath(url.pathname)) return caches.match("./sad/index.html").then(function (hit) { return hit || caches.match("./sad/"); });
+      return caches.match("./index.html");
+    }));
     return;
   }
   // Статика: сначала кэш. Адрес сравниваем целиком, вместе с ?v=,
