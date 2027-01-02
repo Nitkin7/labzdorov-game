@@ -311,7 +311,8 @@
       var waiters = gardenWaiters.splice(0);
       waiters.forEach(function (fn) { fn(); });
     };
-    gardenImg.src = "assets/logic/street_bg.webp";
+    var ps = document.querySelector('script[src*="js/platform.js"]');
+    gardenImg.src = ps ? ps.src.replace(/js\/platform\.js.*$/, "") + "assets/logic/street_bg.webp" : "assets/logic/street_bg.webp";
   }
   function whenGardenImage() {
     loadGardenImage();

@@ -117,6 +117,12 @@
     var h = el.querySelector("h1, h2, .riddle"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
     requestAnimationFrame(function () { keepBelowBar(el); });
   }
+  /* Вход во встроенную игру «Аптекарский сад» (папка sad/ на этом же сайте). Параметры запуска ВК/ОК сохраняются. */
+  var sadMenu = $("sad-menu");
+  if (sadMenu) sadMenu.addEventListener("click", function () {
+    location.href = "sad/" + (location.search || "");
+  });
+
   /* На iPhone липкая шапка с отрицательным отступом наезжает на текст. Сдвигаем карточку вниз, если она под шапкой. */
   function keepBelowBar(screen) {
     if (!screen) return;

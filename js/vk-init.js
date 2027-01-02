@@ -18,7 +18,9 @@
   }
   if (window.vkBridge) { init(); return; }
   var s = document.createElement("script");
-  s.src = "js/vendor/vk-bridge.min.js";
+  /* Путь к Bridge считаем от самого vk-init.js, чтобы он находился и со страницы sad/ (встроенный «Аптекарский сад»). */
+  var me = document.querySelector('script[src*="js/vk-init.js"]');
+  s.src = me ? me.src.replace(/vk-init\.js.*$/, "vendor/vk-bridge.min.js") + (me.src.indexOf("?v=") >= 0 ? "?v=" + me.src.split("?v=")[1] : "") : "js/vendor/vk-bridge.min.js";
   s.onload = init;
   s.onerror = function () {};
   document.head.appendChild(s);
